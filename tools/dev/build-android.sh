@@ -117,7 +117,15 @@ fi
 )
 
 APK="apps/mobile/android/app/build/outputs/apk/${VARIANT}/app-${VARIANT}.apk"
-echo "android ${VARIANT} build OK: ${APK}"
+APP_VERSION="$(node -p "require('./apps/mobile/package.json').version")"
+mkdir -p dist
+DIST_APK="dist/droid-mobile-${APP_VERSION}-${VARIANT}.apk"
+cp -f "$APK" "$DIST_APK"
+echo "android ${VARIANT} build OK: ${DIST_APK}"
+echo "  (gradle output: ${APK})"
 if [[ "$VARIANT" == "release" && "$BUNDLE" -eq 1 ]]; then
-  echo "bundle: apps/mobile/android/app/build/outputs/bundle/release/app-release.aab"
+  AAB="apps/mobile/android/app/build/outputs/bundle/release/app-release.aab"
+  DIST_AAB="dist/droid-mobile-${APP_VERSION}-release.aab"
+  cp -f "$AAB" "$DIST_AAB"
+  echo "bundle: ${DIST_AAB}"
 fi
