@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import en from '../i18n/en.json';
 import ro from '../i18n/ro.json';
+import zhCN from '../i18n/zh-CN.json';
 
 const read = (folder: string) =>
   readFileSync(
@@ -25,5 +26,9 @@ describe('native channel names', () => {
 
   it('match the Romanian bundle in values-ro/strings.xml', () => {
     expect(names(read('values-ro'))).toEqual(ro.notifications.channel);
+  });
+
+  it('match the Simplified Chinese bundle in values-zh-rCN/strings.xml', () => {
+    expect(names(read('values-zh-rCN'))).toEqual(zhCN.notifications.channel);
   });
 });

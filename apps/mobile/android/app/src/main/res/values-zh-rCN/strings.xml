@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="channel_approvals_name">审批请求</string>
+    <string name="channel_turns_name">回复完成</string>
+    <string name="channel_service_name">后台连接</string>
+    <string name="service_notification_title">Droid Mobile 已连接</string>
+    <string name="service_notification_text">正在保持与守护进程的连接</string>
+    <string name="service_notification_stop">停止</string>
+</resources>

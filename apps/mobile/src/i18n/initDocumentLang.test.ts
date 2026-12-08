@@ -21,6 +21,13 @@ describe('document language at startup', () => {
     expect(document.documentElement.lang).toBe('ro');
   });
 
+  it('uses the stored Simplified Chinese language', async () => {
+    window.localStorage.setItem('droidm.lang', 'zh-CN');
+    document.documentElement.lang = 'en';
+    await startup();
+    expect(document.documentElement.lang).toBe('zh-CN');
+  });
+
   it('defaults to English when nothing is stored', async () => {
     window.localStorage.removeItem('droidm.lang');
     document.documentElement.lang = 'ro';

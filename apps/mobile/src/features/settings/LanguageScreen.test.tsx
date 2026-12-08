@@ -26,6 +26,21 @@ describe('LanguageScreen', () => {
     });
   });
 
+  it('switches to Simplified Chinese instantly, without reload, and persists', async () => {
+    const user = userEvent.setup();
+    renderAppAt('/settings/language');
+    expect(screen.getByRole('heading', { name: 'Language' })).toBeInTheDocument();
+    await user.selectOptions(screen.getByTestId('settings-language-select'), 'zh-CN');
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: '语言' })).toBeInTheDocument();
+    });
+    expect(window.localStorage.getItem('droidm.lang')).toBe('zh-CN');
+    expect(document.documentElement.lang).toBe('zh-CN');
+    await waitFor(() => {
+      expect(screen.getByTestId('settings-language-select')).toHaveValue('zh-CN');
+    });
+  });
+
   it('switches back to English', async () => {
     const user = userEvent.setup();
     renderAppAt('/settings/language');

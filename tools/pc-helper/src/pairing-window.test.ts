@@ -84,7 +84,7 @@ function listing(dir: string): string[] {
   return existsSync(dir) ? readdirSync(dir).sort() : [];
 }
 
-describe('New-PairingCode QR page (VAL-PAIR-023..026)', () => {
+describe.skipIf(process.platform !== 'win32')('New-PairingCode QR page (VAL-PAIR-023..026)', () => {
   it('writes a self-contained page whose SVG is the QR of the printed payload, opens it once, deletes it after Enter and sweeps stale pages', () => {
     const s = makeScratch();
     mkdirSync(s.pairingDir, { recursive: true });

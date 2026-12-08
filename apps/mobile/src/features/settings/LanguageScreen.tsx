@@ -6,16 +6,20 @@ import { SettingsSubHeader } from './SettingsSubHeader';
 const LANGUAGE_LABEL_KEYS: Record<AppLanguage, string> = {
   en: 'language.english',
   ro: 'language.romanian',
+  'zh-CN': 'language.chinese',
 };
 
 /**
- * Settings > Language (stub): English/Romanian chooser. Switching is instant
- * (react-i18next re-renders every screen, no reload) and persists in
- * localStorage (non-secret setting).
+ * Settings > Language chooser. Switching is instant (react-i18next re-renders
+ * every screen, no reload) and persists in localStorage (non-secret setting).
  */
 export function LanguageScreen() {
   const { t, i18n } = useTranslation();
-  const current = i18n.language.startsWith('ro') ? 'ro' : 'en';
+  const current: AppLanguage = i18n.language.startsWith('ro')
+    ? 'ro'
+    : i18n.language.startsWith('zh')
+      ? 'zh-CN'
+      : 'en';
 
   return (
     <section className="screen" data-testid="language-screen" aria-labelledby="language-title">

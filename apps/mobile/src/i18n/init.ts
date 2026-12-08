@@ -2,16 +2,20 @@ import i18next from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import en from './en.json';
 import ro from './ro.json';
+import zhCN from './zh-CN.json';
 import { writePref } from '../platform/durablePrefs';
 
 export const LANGUAGE_STORAGE_KEY = 'droidm.lang';
-export const SUPPORTED_LANGUAGES = ['en', 'ro'] as const;
+export const SUPPORTED_LANGUAGES = ['en', 'ro', 'zh-CN'] as const;
 export type AppLanguage = (typeof SUPPORTED_LANGUAGES)[number];
 
 /** Non-secret preference; safe for localStorage (WEB-KEY-RULE). */
 export function readStoredLanguage(): AppLanguage {
   try {
-    return window.localStorage.getItem(LANGUAGE_STORAGE_KEY) === 'ro' ? 'ro' : 'en';
+    const stored = window.localStorage.getItem(LANGUAGE_STORAGE_KEY);
+    if (stored === 'ro') return 'ro';
+    if (stored === 'zh-CN' || stored === 'zh') return 'zh-CN';
+    return 'en';
   } catch {
     return 'en';
   }
@@ -29,8 +33,8 @@ export function changeAppLanguage(language: AppLanguage): Promise<void> {
 }
 
 const initialLanguage = readStoredLanguage();
-// index.html ships lang="en"; without this a relaunch with Romanian stored would
-// leave screen readers on the English voice until the language is changed again.
+// index.html ships lang="en"; without this a relaunch with a non-English locale
+// stored would leave screen readers on the English voice until changed again.
 document.documentElement.lang = initialLanguage;
 
 // Resolves once i18next is initialized; inline resources need no async backend.
@@ -41,6 +45,7 @@ export const i18nReady = i18next.use(initReactI18next).init({
   resources: {
     en: { translation: en },
     ro: { translation: ro },
+    'zh-CN': { translation: zhCN },
   },
   interpolation: { escapeValue: false },
 });

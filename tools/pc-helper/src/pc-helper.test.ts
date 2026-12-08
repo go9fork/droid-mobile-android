@@ -27,7 +27,7 @@ function payloadLine(out: string): string {
   return line;
 }
 
-describe('module surface (VAL-PCH-001)', () => {
+describe.skipIf(process.platform !== 'win32')('module surface (VAL-PCH-001)', () => {
   it('every .ps1/.psm1/.psd1 parses on Windows PowerShell 5.1 with zero errors', () => {
     const files = psFiles(helperDir);
     expect(files.length).toBeGreaterThanOrEqual(6);
@@ -60,7 +60,7 @@ describe('module surface (VAL-PCH-001)', () => {
   });
 });
 
-describe('New-PairingCode (VAL-PCH-013, VAL-PCH-023)', () => {
+describe.skipIf(process.platform !== 'win32')('New-PairingCode (VAL-PCH-013, VAL-PCH-023)', () => {
   const url = 'wss://pc.tail1234.ts.net:8443';
   const fakeKey = 'fk-unit-test-key-0000000000000000';
 
@@ -148,7 +148,7 @@ describe('qr.mjs', () => {
   });
 });
 
-describe('daemon commands without starting a daemon', () => {
+describe.skipIf(process.platform !== 'win32')('daemon commands without starting a daemon', () => {
   const port = 3192;
 
   function listen(): Promise<Server> {

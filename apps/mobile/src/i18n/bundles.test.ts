@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import en from './en.json';
 import ro from './ro.json';
+import zhCN from './zh-CN.json';
 
 type Bundle = Record<string, unknown>;
 
@@ -32,12 +33,20 @@ const SUSPICIOUS_QUESTION_MARK = [
 ];
 
 describe('i18n bundles', () => {
-  it('en and ro expose exactly the same keys apart from locale-specific plural forms (mission directive)', () => {
-    const enKeys = flatten(en).map(([key]) => key);
-    const roKeys = flatten(ro).map(([key]) => key);
-    expect(roKeys.filter((key) => !LOCALE_PLURAL_SUFFIX.test(key)).sort()).toEqual(
-      [...enKeys].sort(),
-    );
+  it('en, ro, and zh-CN expose exactly the same keys apart from locale-specific plural forms (mission directive)', () => {
+    const enKeys = flatten(en)
+      .map(([key]) => key)
+      .sort();
+    for (const [name, bundle] of [
+      ['ro', ro],
+      ['zh-CN', zhCN],
+    ] as const) {
+      const keys = flatten(bundle)
+        .map(([key]) => key)
+        .filter((key) => !LOCALE_PLURAL_SUFFIX.test(key))
+        .sort();
+      expect(keys, `${name} key parity`).toEqual(enKeys);
+    }
   });
 
   it('every locale-specific plural form has an _other companion and matching placeholders', () => {
@@ -53,14 +62,21 @@ describe('i18n bundles', () => {
     }
   });
 
-  it('every key has the same {{placeholder}} set in en and ro', () => {
+  it('every key has the same {{placeholder}} set in en, ro, and zh-CN', () => {
     const enEntries = new Map(flatten(en));
-    for (const [key, value] of flatten(ro)) {
-      // Locale-only plural forms (_few/_many) are compared with English _other.
-      const enKey = key.replace(LOCALE_PLURAL_SUFFIX, '_other');
-      const enValue = enEntries.get(enKey);
-      if (enValue === undefined) continue;
-      expect(placeholders(value), `placeholders of ${key}`).toEqual(placeholders(enValue));
+    for (const [name, bundle] of [
+      ['ro', ro],
+      ['zh-CN', zhCN],
+    ] as const) {
+      for (const [key, value] of flatten(bundle)) {
+        // Locale-only plural forms (_few/_many) are compared with English _other.
+        const enKey = key.replace(LOCALE_PLURAL_SUFFIX, '_other');
+        const enValue = enEntries.get(enKey);
+        if (enValue === undefined) continue;
+        expect(placeholders(value), `placeholders of ${name}:${key}`).toEqual(
+          placeholders(enValue),
+        );
+      }
     }
   });
 
@@ -68,6 +84,7 @@ describe('i18n bundles', () => {
     for (const [name, bundle] of [
       ['en', en],
       ['ro', ro],
+      ['zh-CN', zhCN],
     ] as const) {
       for (const [key, value] of flatten(bundle)) {
         expect(value, `${name}:${key} contains U+FFFD`).not.toContain('\uFFFD');
@@ -112,6 +129,7 @@ describe('i18n bundles', () => {
     for (const [name, bundle] of [
       ['en', en],
       ['ro', ro],
+      ['zh-CN', zhCN],
     ] as const) {
       for (const [key, value] of flatten(bundle)) {
         expect(value.trim(), `${name}:${key} is empty`).not.toBe('');
