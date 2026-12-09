@@ -7,6 +7,7 @@ import type {
   InteractionModeValue,
 } from '@droidmobile/daemon-client';
 import { ErrorState } from '../../components/ErrorState';
+import { Select } from '../../components/Select';
 import { Skeleton } from '../../components/Skeleton';
 import { useConnectionStore } from '../../stores/connection';
 import { ModelPicker } from '../session/ModelPicker';
@@ -53,23 +54,17 @@ function DefaultsSelect({
 }: DefaultsSelectProps) {
   const { t } = useTranslation();
   return (
-    <label className="field">
-      <span className="field__label">{label}</span>
-      <select
-        className="field__control"
-        data-testid={testId}
-        value={value}
-        disabled={disabled}
-        onChange={(event) => onChange(event.target.value)}
-      >
-        {value === '' ? <option value="">{t('session.settings.notSet')}</option> : null}
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-    </label>
+    <Select
+      testId={testId}
+      label={label}
+      value={value}
+      disabled={disabled}
+      options={[
+        ...(value === '' ? [{ value: '', label: t('session.settings.notSet') }] : []),
+        ...options,
+      ]}
+      onChange={onChange}
+    />
   );
 }
 

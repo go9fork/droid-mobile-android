@@ -19,6 +19,11 @@
               : pref;
           document.documentElement.dataset.theme = resolved;
           document.documentElement.dataset.themePref = pref;
+          var fontSize = localStorage.getItem('droidm.fontSize');
+          document.documentElement.dataset.fontSize =
+            fontSize === 'small' || fontSize === 'medium' || fontSize === 'large'
+              ? fontSize
+              : 'large';
           var lang = localStorage.getItem('droidm.lang');
           if (lang === 'ro' || lang === 'en') {
             document.documentElement.lang = lang;

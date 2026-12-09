@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Select } from '../../components/Select';
 import { SettingsSubHeader } from './SettingsSubHeader';
 import { useAuthenticate } from '../lock/useAuthenticate';
 import { biometrics } from '../../platform/biometrics';
@@ -95,22 +96,16 @@ export function SecurityScreen() {
         ) : null}
       </div>
       <div className="field">
-        <label className="field__label" htmlFor="settings-biometric-grace">
-          {t('security.graceLabel')}
-        </label>
-        <select
-          id="settings-biometric-grace"
-          className="field__control"
-          data-testid="settings-biometric-grace"
+        <Select
+          testId="settings-biometric-grace"
+          label={t('security.graceLabel')}
           value={graceSeconds}
-          onChange={(event) => setGraceSeconds(Number(event.target.value))}
-        >
-          {GRACE_OPTIONS_SECONDS.map((seconds) => (
-            <option key={seconds} value={seconds}>
-              {t(`security.grace${seconds}`)}
-            </option>
-          ))}
-        </select>
+          options={GRACE_OPTIONS_SECONDS.map((seconds) => ({
+            value: seconds,
+            label: t(`security.grace${seconds}`),
+          }))}
+          onChange={setGraceSeconds}
+        />
         <p className="field__description">{t('security.graceDescription')}</p>
       </div>
     </section>

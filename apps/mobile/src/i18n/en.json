@@ -157,6 +157,11 @@
     "themeLight": "Light",
     "themeDark": "Dark",
     "themeSystem": "System",
+    "fontSize": "Font size",
+    "fontSizeSmall": "Small",
+    "fontSizeMedium": "Medium",
+    "fontSizeLarge": "Large",
+    "fontSizeDescription": "Adjust text size across the app. The smaller sizes also tighten spacing.",
     "connection": "Connection",
     "security": "Security",
     "defaults": "Defaults"
@@ -717,7 +722,8 @@
     "close": "Close",
     "dismiss": "Dismiss",
     "retry": "Try again",
-    "back": "Back"
+    "back": "Back",
+    "noOptions": "No options"
   },
   "emptyState": {
     "title": "Nothing here yet"

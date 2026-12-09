@@ -1,5 +1,22 @@
 @import './theme/theme.css';
 
+/*
+ * Text-size presets (Settings > Appearance). `large` is the historical 16 px
+ * base; the smaller presets scale every rem-based size, padding and gap, so the
+ * layout gets denser instead of only shrinking the glyphs.
+ */
+:root {
+  font-size: 16px;
+}
+
+:root[data-font-size='medium'] {
+  font-size: 15px;
+}
+
+:root[data-font-size='small'] {
+  font-size: 14px;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -14,7 +31,7 @@ body {
     'Segoe UI',
     Roboto,
     sans-serif;
-  font-size: 16px;
+  font-size: 1rem;
   line-height: 1.5;
 }
 
@@ -258,6 +275,39 @@ p {
   margin-left: -0.5rem;
 }
 
+/*
+ * Session header: the project name gets its own full-width row, and the path
+ * plus model control sit on a compact second row. Keeping the model chip out of
+ * the title row stops long folder names from wrapping to three lines on phones.
+ */
+.session-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.session-header__top {
+  min-width: 0;
+}
+
+.session-header__top .sub-header__title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.session-header__meta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+  padding-left: 0.25rem;
+}
+
 /* ---- Buttons and form fields -------------------------------------------- */
 
 .btn {
@@ -323,6 +373,169 @@ p {
 .field__error {
   color: var(--color-danger);
   font-size: 0.875rem;
+}
+
+/* Themed replacements for native selects (see components/Select.tsx). */
+.select-field__button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.select-field__button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.select-field__value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.select-field__chevron {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--color-fg-muted);
+}
+
+.select-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.select-menu__option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+  min-height: 48px;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--color-fg);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.select-menu__option[aria-selected='true'] {
+  background: var(--color-surface-variant);
+  font-weight: 600;
+}
+
+.select-menu__label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.select-menu__radio {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--color-border);
+  border-radius: 50%;
+}
+
+.select-menu__option[aria-selected='true'] .select-menu__radio {
+  border-color: var(--color-accent);
+}
+
+.select-menu__option[aria-selected='true'] .select-menu__radio::after {
+  content: '';
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+
+/* Text-size presets: three tappable cards with a live sample. */
+.font-size-field {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.font-size-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.font-size-option {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.125rem;
+  min-height: 84px;
+  padding: 0.5rem 0.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  background: var(--color-surface);
+  color: var(--color-fg);
+  cursor: pointer;
+}
+
+.font-size-option input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.font-size-option:has(input:checked) {
+  border-color: var(--color-accent);
+  background: color-mix(in srgb, var(--color-accent) 10%, var(--color-surface));
+}
+
+.font-size-option:has(input:focus-visible) {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.font-size-option__sample::before {
+  content: 'Aa';
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.font-size-option__sample--small::before {
+  font-size: 14px;
+}
+
+.font-size-option__sample--medium::before {
+  font-size: 15px;
+}
+
+.font-size-option__sample--large::before {
+  font-size: 16px;
+}
+
+.font-size-option__label {
+  color: var(--color-fg-muted);
+  font-size: 0.875rem;
+}
+
+.font-size-option:has(input:checked) .font-size-option__label {
+  color: var(--color-fg);
+  font-weight: 600;
 }
 
 /* ---- Settings list ------------------------------------------------------ */
@@ -886,9 +1099,11 @@ p {
 }
 
 .session-screen__model {
+  flex: none;
   width: auto;
-  max-width: 50%;
+  max-width: 55%;
   margin-left: auto;
+  font-size: 0.875rem;
 }
 
 .session-screen__model-name {
@@ -946,9 +1161,13 @@ p {
 }
 
 .session-screen__cwd {
+  flex: 1;
+  min-width: 0;
   color: var(--color-fg-muted);
   font-size: 0.875rem;
-  overflow-wrap: anywhere;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .session-messages {

@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import type { AutonomyValue, InteractionModeValue } from '@droidmobile/daemon-client';
+import { Select } from '../../../components/Select';
 import { MODE_OPTIONS } from '../../session/settingsLogic';
 
 export const AUTONOMY_LEVELS: readonly AutonomyValue[] = ['off', 'low', 'medium', 'high'];
@@ -51,24 +52,21 @@ export function ModeAutonomyFields({
           {t('sessions.newMode.missionHint')}
         </p>
       ) : null}
-      <label className="field">
-        <span className="field__label">{t('session.settings.autonomy')}</span>
-        <select
-          className="field__control"
-          data-testid="session-new-autonomy"
-          value={autonomy}
-          onChange={(event) => onAutonomyChange(event.target.value as AutonomyValue)}
-        >
-          {autonomy === '' ? (
-            <option value="">{t('sessions.newMode.autonomyDefault')}</option>
-          ) : null}
-          {AUTONOMY_LEVELS.map((level) => (
-            <option key={level} value={level}>
-              {t(`session.settings.autonomyLevel.${level}`)}
-            </option>
-          ))}
-        </select>
-      </label>
+      <Select
+        testId="session-new-autonomy"
+        label={t('session.settings.autonomy')}
+        value={autonomy}
+        options={[
+          ...(autonomy === ''
+            ? [{ value: '', label: t('sessions.newMode.autonomyDefault') }]
+            : []),
+          ...AUTONOMY_LEVELS.map((level) => ({
+            value: level,
+            label: t(`session.settings.autonomyLevel.${level}`),
+          })),
+        ]}
+        onChange={(next) => onAutonomyChange(next as AutonomyValue)}
+      />
     </>
   );
 }

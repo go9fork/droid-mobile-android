@@ -147,60 +147,64 @@ function SessionScreenContent() {
         inert={awaitingApproval}
         data-testid="session-background"
       >
-        <div className="sub-header">
-          {wide ? null : (
+        <div className="session-header">
+          <div className="sub-header session-header__top">
+            {wide ? null : (
+              <button
+                type="button"
+                className="btn btn--ghost sub-header__back"
+                data-testid="session-back"
+                aria-label={t('common.back')}
+                onClick={() => navigate('/sessions')}
+              >
+                <BackIcon />
+              </button>
+            )}
+            <h2 className="sub-header__title" id="session-title" data-testid="session-title">
+              {title}
+            </h2>
+            <SessionActionsMenu
+              open={menuOpen}
+              disabled={view?.status !== 'ready' || view.turnActive}
+              onToggle={() => setMenuOpen((value) => !value)}
+              onSelect={(kind) => {
+                setMenuOpen(false);
+                if (kind === 'context') setContextOpen(true);
+                else setAction({ kind, handle: view?.handle });
+              }}
+            />
+          </div>
+          <div className="session-header__meta">
+            {view?.cwd ? (
+              <p className="session-screen__cwd" data-testid="session-cwd" title={view.cwd}>
+                {view.cwd}
+              </p>
+            ) : null}
             <button
               type="button"
-              className="btn btn--ghost sub-header__back"
-              data-testid="session-back"
-              aria-label={t('common.back')}
-              onClick={() => navigate('/sessions')}
+              className="btn btn--ghost"
+              data-testid="session-context-open"
+              aria-label={t('session.context.open')}
+              disabled={view?.status !== 'ready'}
+              onClick={() => setContextOpen(true)}
             >
-              <BackIcon />
+              <ContextIcon />
             </button>
-          )}
-          <h2 className="sub-header__title" id="session-title" data-testid="session-title">
-            {title}
-          </h2>
-          <button
-            type="button"
-            className="btn btn--ghost"
-            data-testid="session-context-open"
-            aria-label={t('session.context.open')}
-            disabled={view?.status !== 'ready'}
-            onClick={() => setContextOpen(true)}
-          >
-            <ContextIcon />
-          </button>
-          <SessionActionsMenu
-            open={menuOpen}
-            disabled={view?.status !== 'ready' || view.turnActive}
-            onToggle={() => setMenuOpen((value) => !value)}
-            onSelect={(kind) => {
-              setMenuOpen(false);
-              if (kind === 'context') setContextOpen(true);
-              else setAction({ kind, handle: view?.handle });
-            }}
-          />
-          <button
-            type="button"
-            className="btn btn--secondary session-screen__model"
-            data-testid="session-settings-open"
-            aria-label={t('session.settings.open')}
-            disabled={view?.status !== 'ready'}
-            onClick={() => setSettingsOpen(true)}
-          >
-            <SettingsIcon />
-            <span className="session-screen__model-name">
-              {snapshot?.modelId ?? t('session.modelUnknown')}
-            </span>
-          </button>
+            <button
+              type="button"
+              className="btn btn--secondary session-screen__model"
+              data-testid="session-settings-open"
+              aria-label={t('session.settings.open')}
+              disabled={view?.status !== 'ready'}
+              onClick={() => setSettingsOpen(true)}
+            >
+              <SettingsIcon />
+              <span className="session-screen__model-name">
+                {snapshot?.modelId ?? t('session.modelUnknown')}
+              </span>
+            </button>
+          </div>
         </div>
-        {view?.cwd ? (
-          <p className="session-screen__cwd" data-testid="session-cwd">
-            {view.cwd}
-          </p>
-        ) : null}
 
         <UsageChip usage={view?.usage} />
 

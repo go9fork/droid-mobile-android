@@ -13,6 +13,7 @@ export const DURABLE_PREF_KEYS = [
   'droid.stayConnected',
   'droidm.lang',
   'droidm.theme',
+  'droidm.fontSize',
   'droid.notifications.enabled',
   'droid.notifications.approvals',
   'droid.notifications.turns',

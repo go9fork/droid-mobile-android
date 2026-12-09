@@ -4,15 +4,21 @@ import { writePref } from '../platform/durablePrefs';
 
 export type ThemePreference = 'light' | 'dark' | 'system';
 export type ResolvedTheme = 'light' | 'dark';
+export type FontSizePreference = 'small' | 'medium' | 'large';
 
 /** Non-secret preference; safe for localStorage (WEB-KEY-RULE). */
 const THEME_STORAGE_KEY = 'droidm.theme';
+export const FONT_SIZE_STORAGE_KEY = 'droidm.fontSize';
 const DARK_MEDIA_QUERY = '(prefers-color-scheme: dark)';
+
+export const DEFAULT_FONT_SIZE: FontSizePreference = 'large';
 
 interface ThemeContextValue {
   preference: ThemePreference;
   resolved: ResolvedTheme;
+  fontSize: FontSizePreference;
   setPreference(preference: ThemePreference): void;
+  setFontSize(fontSize: FontSizePreference): void;
 }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
@@ -24,6 +30,17 @@ export function readStoredPreference(): ThemePreference {
   } catch {
     // Storage unavailable (private mode); fall back to following the system.
     return 'system';
+  }
+}
+
+export function readStoredFontSize(): FontSizePreference {
+  try {
+    const stored = window.localStorage.getItem(FONT_SIZE_STORAGE_KEY);
+    return stored === 'small' || stored === 'medium' || stored === 'large'
+      ? stored
+      : DEFAULT_FONT_SIZE;
+  } catch {
+    return DEFAULT_FONT_SIZE;
   }
 }
 
@@ -41,6 +58,7 @@ export function resolveTheme(preference: ThemePreference): ResolvedTheme {
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const [preference, setPreferenceState] = useState<ThemePreference>(readStoredPreference);
   const [resolved, setResolved] = useState<ResolvedTheme>(() => resolveTheme(preference));
+  const [fontSize, setFontSizeState] = useState<FontSizePreference>(readStoredFontSize);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -51,6 +69,14 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       delete root.dataset.themePref;
     };
   }, [preference, resolved]);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.fontSize = fontSize;
+    return () => {
+      delete root.dataset.fontSize;
+    };
+  }, [fontSize]);
 
   useEffect(() => {
     if (preference !== 'system') return;
@@ -68,8 +94,13 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     void writePref(THEME_STORAGE_KEY, next);
   }, []);
 
+  const setFontSize = useCallback((next: FontSizePreference) => {
+    setFontSizeState(next);
+    void writePref(FONT_SIZE_STORAGE_KEY, next);
+  }, []);
+
   return (
-    <ThemeContext.Provider value={{ preference, resolved, setPreference }}>
+    <ThemeContext.Provider value={{ preference, resolved, fontSize, setPreference, setFontSize }}>
       {children}
     </ThemeContext.Provider>
   );

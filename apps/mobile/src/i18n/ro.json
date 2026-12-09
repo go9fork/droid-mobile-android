@@ -157,6 +157,11 @@
     "themeLight": "Deschisă",
     "themeDark": "Închisă",
     "themeSystem": "Sistem",
+    "fontSize": "Mărimea textului",
+    "fontSizeSmall": "Mică",
+    "fontSizeMedium": "Medie",
+    "fontSizeLarge": "Mare",
+    "fontSizeDescription": "Ajustează mărimea textului în toată aplicația. Mărimile mai mici strâng și spațierea.",
     "connection": "Conexiune",
     "security": "Securitate",
     "defaults": "Valori implicite"
@@ -719,7 +724,8 @@
     "close": "Închidere",
     "dismiss": "Închide mesajul",
     "retry": "Încearcă din nou",
-    "back": "Înapoi"
+    "back": "Înapoi",
+    "noOptions": "Nicio opțiune"
   },
   "emptyState": {
     "title": "Nimic aici încă"

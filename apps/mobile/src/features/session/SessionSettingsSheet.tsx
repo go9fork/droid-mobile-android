@@ -6,6 +6,7 @@ import type {
   ModelSummary,
   SessionHandle,
 } from '@droidmobile/daemon-client';
+import { Select } from '../../components/Select';
 import { Sheet } from '../../components/Sheet';
 import { useConnectionStore } from '../../stores/connection';
 import { ModelPicker } from './ModelPicker';
@@ -48,24 +49,24 @@ function ReasoningSelect({
   const options = supportedEfforts(model);
   const selected = value !== undefined && options.includes(value) ? value : '';
   return (
-    <label className="field">
-      <span className="field__label">{label}</span>
-      <select
-        className="field__control"
-        data-testid={testId}
-        value={selected}
-        disabled={disabled || options.length === 0}
-        onChange={(event) => onChange(event.target.value as EffortValue)}
-      >
-        {selected === '' ? <option value="">{t('session.settings.notSet')}</option> : null}
-        {options.map((effort) => (
-          <option key={effort} value={effort}>
-            {t(`session.settings.effort.${effort}`)}
-            {model?.defaultReasoningEffort === effort ? ` (${t('session.settings.default')})` : ''}
-          </option>
-        ))}
-      </select>
-    </label>
+    <Select
+      testId={testId}
+      label={label}
+      value={selected}
+      disabled={disabled || options.length === 0}
+      options={[
+        ...(selected === '' ? [{ value: '', label: t('session.settings.notSet') }] : []),
+        ...options.map((effort) => ({
+          value: effort,
+          label:
+            t(`session.settings.effort.${effort}`) +
+            (model?.defaultReasoningEffort === effort
+              ? ` (${t('session.settings.default')})`
+              : ''),
+        })),
+      ]}
+      onChange={(next) => onChange(next as EffortValue)}
+    />
   );
 }
 
@@ -125,44 +126,34 @@ export function SessionSettingsSheet({ open, onClose, handle }: SessionSettingsS
           onChange={(next) => void apply({ reasoningEffort: next })}
         />
 
-        <label className="field">
-          <span className="field__label">{t('session.settings.autonomy')}</span>
-          <select
-            className="field__control"
-            data-testid="session-autonomy-select"
-            value={autonomy ?? ''}
-            disabled={unavailable}
-            onChange={(event) => void apply({ autonomyLevel: event.target.value as AutonomyValue })}
-          >
-            {autonomy === undefined ? (
-              <option value="">{t('session.settings.notSet')}</option>
-            ) : null}
-            {levels.map((level) => (
-              <option key={level} value={level}>
-                {t(`session.settings.autonomyLevel.${level}`)}
-              </option>
-            ))}
-          </select>
-        </label>
+        <Select
+          testId="session-autonomy-select"
+          label={t('session.settings.autonomy')}
+          value={autonomy ?? ''}
+          disabled={unavailable}
+          options={[
+            ...(autonomy === undefined
+              ? [{ value: '', label: t('session.settings.notSet') }]
+              : []),
+            ...levels.map((level) => ({
+              value: level,
+              label: t(`session.settings.autonomyLevel.${level}`),
+            })),
+          ]}
+          onChange={(next) => void apply({ autonomyLevel: next as AutonomyValue })}
+        />
 
-        <label className="field">
-          <span className="field__label">{t('session.settings.mode')}</span>
-          <select
-            className="field__control"
-            data-testid="session-mode-select"
-            value={mode}
-            disabled={unavailable}
-            onChange={(event) =>
-              void apply({ interactionMode: event.target.value as InteractionModeValue })
-            }
-          >
-            {MODE_OPTIONS.map((option) => (
-              <option key={option} value={option}>
-                {t(`session.settings.modeOption.${option}`)}
-              </option>
-            ))}
-          </select>
-        </label>
+        <Select
+          testId="session-mode-select"
+          label={t('session.settings.mode')}
+          value={mode}
+          disabled={unavailable}
+          options={MODE_OPTIONS.map((option) => ({
+            value: option,
+            label: t(`session.settings.modeOption.${option}`),
+          }))}
+          onChange={(next) => void apply({ interactionMode: next as InteractionModeValue })}
+        />
 
         {mode === 'spec' ? (
           <>

@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { CustomModel, DaemonConnection } from '@droidmobile/daemon-client';
 import { renderAppAt } from '../../../test/render-app';
+import { chooseOption } from '../../../test/chooseOption';
 import { useConnectionStore } from '../../../stores/connection';
 
 const DUMMY = 'sk-dummy-0000-NOTAREALKEY';
@@ -150,9 +151,16 @@ describe('CustomModelsScreen add', () => {
     const user = userEvent.setup();
     setup([]);
     await user.click(await screen.findByTestId('custom-model-add'));
-    const options = within(screen.getByTestId('custom-model-form-provider'))
+    await user.click(screen.getByTestId('custom-model-form-provider'));
+    const menu = await screen.findByTestId('custom-model-form-provider-menu');
+    const options = within(menu)
       .getAllByRole('option')
-      .map((option) => (option as HTMLOptionElement).value);
+      .map((option) =>
+        (option.getAttribute('data-testid') ?? '').replace(
+          'custom-model-form-provider-option-',
+          '',
+        ),
+      );
     expect(options).toEqual(['anthropic', 'openai', 'generic-chat-completion-api']);
     expect(screen.getByTestId('custom-model-form-api-key')).toHaveAttribute('type', 'password');
   });
@@ -161,7 +169,7 @@ describe('CustomModelsScreen add', () => {
     const user = userEvent.setup();
     const { customModels } = setup([SEEDED]);
     await user.click(await screen.findByTestId('custom-model-add'));
-    await user.selectOptions(screen.getByTestId('custom-model-form-provider'), 'openai');
+    await chooseOption(user, 'custom-model-form-provider', 'openai');
     await fillAdd(user);
     expect(document.body.innerHTML).not.toContain('NOTAREALKEY');
     await user.click(screen.getByTestId('custom-model-form-submit'));

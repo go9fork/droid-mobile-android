@@ -8,6 +8,7 @@ import type {
   CustomModelProvider,
   CustomModelTarget,
 } from '@droidmobile/daemon-client';
+import { Select } from '../../../components/Select';
 import { Sheet } from '../../../components/Sheet';
 import { ActionMessage } from '../plugins/ActionMessage';
 import { EMPTY_FORM, formFromModel, validateCustomModelForm } from './customModelForm';
@@ -143,24 +144,16 @@ function CustomModelForm({
 
   return (
     <form className="mcp-form" noValidate onSubmit={(event) => void submit(event)}>
-      <div className="field">
-        <label className="field__label" htmlFor="custom-model-form-provider">
-          {t('customModels.form.provider')}
-        </label>
-        <select
-          id="custom-model-form-provider"
-          className="field__control"
-          data-testid="custom-model-form-provider"
-          value={values.provider}
-          onChange={(event) => set('provider', event.target.value as CustomModelProvider)}
-        >
-          {CUSTOM_MODEL_PROVIDERS.map((provider) => (
-            <option key={provider} value={provider}>
-              {t(`customModels.providers.${provider}`)}
-            </option>
-          ))}
-        </select>
-      </div>
+      <Select
+        testId="custom-model-form-provider"
+        label={t('customModels.form.provider')}
+        value={values.provider}
+        options={CUSTOM_MODEL_PROVIDERS.map((provider) => ({
+          value: provider,
+          label: t(`customModels.providers.${provider}`),
+        }))}
+        onChange={(next) => set('provider', next as CustomModelProvider)}
+      />
       <Field
         field="displayName"
         label={t('customModels.form.displayName')}

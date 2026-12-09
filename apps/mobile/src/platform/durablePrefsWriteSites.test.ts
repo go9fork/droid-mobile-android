@@ -55,4 +55,11 @@ describe('settings write through the durable mirror', () => {
     act(() => result.current.setPreference('dark'));
     expect(writePref).toHaveBeenCalledWith('droidm.theme', 'dark');
   });
+
+  it('font size', async () => {
+    const { ThemeProvider, useTheme } = await fresh(() => import('../theme/ThemeProvider'));
+    const { result } = renderHook(() => useTheme(), { wrapper: ThemeProvider });
+    act(() => result.current.setFontSize('small'));
+    expect(writePref).toHaveBeenCalledWith('droidm.fontSize', 'small');
+  });
 });

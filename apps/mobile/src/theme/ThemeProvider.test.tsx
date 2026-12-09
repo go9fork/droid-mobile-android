@@ -5,14 +5,17 @@ import { ThemeProvider, useTheme } from './ThemeProvider';
 import { stubMatchMedia } from '../test/match-media';
 
 function ThemeProbe() {
-  const { preference, resolved, setPreference } = useTheme();
+  const { preference, resolved, fontSize, setPreference, setFontSize } = useTheme();
   return (
     <div>
       <p data-testid="preference">{preference}</p>
       <p data-testid="resolved">{resolved}</p>
+      <p data-testid="font-size">{fontSize}</p>
       <button type="button" data-testid="set-dark" onClick={() => setPreference('dark')} />
       <button type="button" data-testid="set-light" onClick={() => setPreference('light')} />
       <button type="button" data-testid="set-system" onClick={() => setPreference('system')} />
+      <button type="button" data-testid="set-small" onClick={() => setFontSize('small')} />
+      <button type="button" data-testid="set-medium" onClick={() => setFontSize('medium')} />
     </div>
   );
 }
@@ -30,6 +33,7 @@ describe('ThemeProvider', () => {
     window.localStorage.clear();
     delete document.documentElement.dataset.theme;
     delete document.documentElement.dataset.themePref;
+    delete document.documentElement.dataset.fontSize;
   });
 
   it('defaults to system and reflects it on the document root', () => {
@@ -76,5 +80,23 @@ describe('ThemeProvider', () => {
     await user.click(screen.getByTestId('set-light'));
     expect(document.documentElement.dataset.theme).toBe('light');
     expect(window.localStorage.getItem('droidm.theme')).toBe('light');
+  });
+
+  it('defaults to the large text preset and applies a smaller one on the root', async () => {
+    const user = userEvent.setup();
+    renderThemeProbe();
+    expect(screen.getByTestId('font-size')).toHaveTextContent('large');
+    expect(document.documentElement.dataset.fontSize).toBe('large');
+    await user.click(screen.getByTestId('set-medium'));
+    expect(document.documentElement.dataset.fontSize).toBe('medium');
+    expect(window.localStorage.getItem('droidm.fontSize')).toBe('medium');
+    expect(screen.getByTestId('font-size')).toHaveTextContent('medium');
+  });
+
+  it('restores a persisted text size on mount', () => {
+    window.localStorage.setItem('droidm.fontSize', 'small');
+    renderThemeProbe();
+    expect(document.documentElement.dataset.fontSize).toBe('small');
+    expect(screen.getByTestId('font-size')).toHaveTextContent('small');
   });
 });

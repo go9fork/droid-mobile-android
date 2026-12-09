@@ -40,11 +40,13 @@ describe('durablePrefs', () => {
     const notifications = await import('../stores/notificationSettings');
     const { LOCK_ENABLED_KEY, LOCK_GRACE_KEY } = await import('../stores/lock');
     const { LANGUAGE_STORAGE_KEY } = await import('../i18n/init');
+    const { FONT_SIZE_STORAGE_KEY } = await import('../theme/ThemeProvider');
     expect([...DURABLE_PREF_KEYS].sort()).toEqual(
       [
         STAY_CONNECTED_KEY,
         LANGUAGE_STORAGE_KEY,
         'droidm.theme',
+        FONT_SIZE_STORAGE_KEY,
         notifications.NOTIFICATIONS_ENABLED_KEY,
         notifications.NOTIFICATIONS_APPROVALS_KEY,
         notifications.NOTIFICATIONS_TURNS_KEY,

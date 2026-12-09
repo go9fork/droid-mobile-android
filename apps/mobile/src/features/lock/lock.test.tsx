@@ -129,7 +129,8 @@ describe('Settings > Security', () => {
     await screen.findByTestId('settings-biometric-message');
     expect(useLockStore.getState().enabled).toBe(true);
 
-    fireEvent.change(screen.getByTestId('settings-biometric-grace'), { target: { value: '60' } });
+    fireEvent.click(screen.getByTestId('settings-biometric-grace'));
+    fireEvent.click(screen.getByTestId('settings-biometric-grace-option-60'));
     expect(useLockStore.getState().graceSeconds).toBe(60);
   });
 });

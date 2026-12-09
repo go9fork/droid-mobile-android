@@ -157,6 +157,11 @@
     "themeLight": "浅色",
     "themeDark": "深色",
     "themeSystem": "跟随系统",
+    "fontSize": "字体大小",
+    "fontSizeSmall": "小",
+    "fontSizeMedium": "中",
+    "fontSizeLarge": "大",
+    "fontSizeDescription": "调整整个应用的文字大小。较小档位也会收紧间距。",
     "connection": "连接",
     "security": "安全",
     "defaults": "默认设置"
@@ -717,7 +722,8 @@
     "close": "关闭",
     "dismiss": "忽略",
     "retry": "重试",
-    "back": "返回"
+    "back": "返回",
+    "noOptions": "无可选项"
   },
   "emptyState": {
     "title": "这里还没有内容"

@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { Select } from '../../components/Select';
 import { changeAppLanguage, SUPPORTED_LANGUAGES } from '../../i18n/init';
 import type { AppLanguage } from '../../i18n/init';
 import { SettingsSubHeader } from './SettingsSubHeader';
@@ -25,24 +26,18 @@ export function LanguageScreen() {
     <section className="screen" data-testid="language-screen" aria-labelledby="language-title">
       <SettingsSubHeader title={t('settings.language')} />
       <div className="field">
-        <label className="field__label" htmlFor="settings-language">
-          {t('settings.language')}
-        </label>
-        <select
-          id="settings-language"
-          className="field__control"
-          data-testid="settings-language-select"
+        <Select
+          testId="settings-language-select"
+          label={t('settings.language')}
           value={current}
-          onChange={(event) => {
-            void changeAppLanguage(event.target.value as AppLanguage);
+          options={SUPPORTED_LANGUAGES.map((language) => ({
+            value: language,
+            label: t(LANGUAGE_LABEL_KEYS[language]),
+          }))}
+          onChange={(language) => {
+            void changeAppLanguage(language as AppLanguage);
           }}
-        >
-          {SUPPORTED_LANGUAGES.map((language) => (
-            <option key={language} value={language}>
-              {t(LANGUAGE_LABEL_KEYS[language])}
-            </option>
-          ))}
-        </select>
+        />
         <p className="field__description">{t('settings.languageDescription')}</p>
       </div>
     </section>

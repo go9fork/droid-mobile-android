@@ -8,6 +8,7 @@ import type {
   ModelSummary,
 } from '@droidmobile/daemon-client';
 import { renderAppAt } from '../../test/render-app';
+import { chooseOption } from '../../test/chooseOption';
 import { useConnectionStore } from '../../stores/connection';
 
 const MODELS: ModelSummary[] = [
@@ -65,11 +66,13 @@ describe('DefaultsScreen', () => {
   });
 
   it('shows the daemon values field by field', async () => {
+    const user = userEvent.setup();
     setup(BASE);
     expect(await screen.findByTestId('defaults-model-select')).toHaveTextContent('GPT-5');
-    expect(screen.getByTestId('defaults-reasoning-select')).toHaveValue('high');
-    expect(screen.getByTestId('defaults-autonomy-select')).toHaveValue('off');
-    expect(screen.getByTestId('defaults-mode-select')).toHaveValue('auto');
+    expect(screen.getByTestId('defaults-reasoning-select')).toHaveAttribute('data-value', 'high');
+    expect(screen.getByTestId('defaults-autonomy-select')).toHaveAttribute('data-value', 'off');
+    expect(screen.getByTestId('defaults-mode-select')).toHaveAttribute('data-value', 'auto');
+    await user.click(screen.getByTestId('defaults-mode-select'));
     expect(screen.getByRole('option', { name: 'Normal' })).toBeInTheDocument();
   });
 
@@ -79,36 +82,53 @@ describe('DefaultsScreen', () => {
   });
 
   it('offers only SDK enum values', async () => {
+    const user = userEvent.setup();
     setup(BASE);
-    const values = (testId: string) =>
-      within(screen.getByTestId(testId))
+    const values = async (testId: string) => {
+      await user.click(screen.getByTestId(testId));
+      const menu = await screen.findByTestId(`${testId}-menu`);
+      const result = within(menu)
         .getAllByRole('option')
-        .map((option) => (option as HTMLOptionElement).value);
+        .map((option) =>
+          (option.getAttribute('data-testid') ?? '').replace(`${testId}-option-`, ''),
+        );
+      await user.click(screen.getByTestId(`${testId}-menu-close`));
+      return result;
+    };
     await screen.findByTestId('defaults-mode-select');
-    expect(values('defaults-autonomy-select')).toEqual(['off', 'low', 'medium', 'high']);
-    expect(values('defaults-mode-select')).toEqual(['auto', 'spec', 'mission']);
-    expect(values('defaults-reasoning-select')).toEqual(['low', 'medium', 'high']);
+    expect(await values('defaults-autonomy-select')).toEqual(['off', 'low', 'medium', 'high']);
+    expect(await values('defaults-mode-select')).toEqual(['auto', 'spec', 'mission']);
+    expect(await values('defaults-reasoning-select')).toEqual(['low', 'medium', 'high']);
   });
 
   it('saves a change through the daemon and shows the value the daemon holds', async () => {
+    const user = userEvent.setup();
     const { updateDefaultSettings } = setup(BASE);
-    const select = await screen.findByTestId('defaults-autonomy-select');
-    await userEvent.selectOptions(select, 'low');
+    await screen.findByTestId('defaults-autonomy-select');
+    await chooseOption(user, 'defaults-autonomy-select', 'low');
     expect(updateDefaultSettings).toHaveBeenCalledWith({ autonomyLevel: 'low' });
-    await waitFor(() => expect(screen.getByTestId('defaults-autonomy-select')).toHaveValue('low'));
+    await waitFor(() =>
+      expect(screen.getByTestId('defaults-autonomy-select')).toHaveAttribute(
+        'data-value',
+        'low',
+      ),
+    );
     expect(screen.queryByTestId('defaults-save-error')).toBeNull();
   });
 
   it('shows a save error inline and keeps the previous value', async () => {
+    const user = userEvent.setup();
     setup(BASE, {
       updateDefaultSettings: vi.fn(async () => {
         throw new Error('rejected');
       }),
     });
-    const select = await screen.findByTestId('defaults-autonomy-select');
-    await userEvent.selectOptions(select, 'high');
+    await screen.findByTestId('defaults-autonomy-select');
+    await chooseOption(user, 'defaults-autonomy-select', 'high');
     expect(await screen.findByTestId('defaults-save-error')).toBeInTheDocument();
-    await waitFor(() => expect(screen.getByTestId('defaults-autonomy-select')).toHaveValue('off'));
+    await waitFor(() =>
+      expect(screen.getByTestId('defaults-autonomy-select')).toHaveAttribute('data-value', 'off'),
+    );
   });
 
   it('lists disabled models with their reason and does not let them be picked', async () => {

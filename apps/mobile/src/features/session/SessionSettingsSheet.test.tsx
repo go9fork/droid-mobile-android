@@ -9,6 +9,7 @@ import type {
   SettingsPatch,
 } from '@droidmobile/daemon-client';
 import { AppProviders } from '../../test/render-app';
+import { chooseOption } from '../../test/chooseOption';
 import { useConnectionStore } from '../../stores/connection';
 import { SessionSettingsSheet } from './SessionSettingsSheet';
 
@@ -71,38 +72,43 @@ const BASE: SessionSettingsSnapshot = {
 
 describe('SessionSettingsSheet', () => {
   it('shows the daemon values, labelling auto as Normal', async () => {
+    const user = userEvent.setup();
     setup(BASE);
     expect(await screen.findByTestId('session-model-select')).toHaveTextContent('GPT-5');
-    expect(screen.getByTestId('session-reasoning-select')).toHaveValue('high');
-    expect(screen.getByTestId('session-autonomy-select')).toHaveValue('off');
-    expect(screen.getByTestId('session-mode-select')).toHaveValue('auto');
+    expect(screen.getByTestId('session-reasoning-select')).toHaveAttribute('data-value', 'high');
+    expect(screen.getByTestId('session-autonomy-select')).toHaveAttribute('data-value', 'off');
+    expect(screen.getByTestId('session-mode-select')).toHaveAttribute('data-value', 'auto');
+    await user.click(screen.getByTestId('session-mode-select'));
     expect(screen.getByRole('option', { name: 'Normal' })).toBeInTheDocument();
   });
 
   it('offers exactly the daemon autonomy levels and the three modes', async () => {
+    const user = userEvent.setup();
     setup({ ...BASE, availableAutonomyLevels: ['off', 'high'] });
-    const autonomy = await screen.findByTestId('session-autonomy-select');
-    expect(
-      within(autonomy)
+    const optionsOf = async (testId: string) => {
+      await user.click(await screen.findByTestId(testId));
+      const menu = await screen.findByTestId(`${testId}-menu`);
+      const labels = within(menu)
         .getAllByRole('option')
-        .map((o) => o.textContent),
-    ).toEqual(['Off', 'High']);
-    const mode = screen.getByTestId('session-mode-select');
-    expect(
-      within(mode)
-        .getAllByRole('option')
-        .map((o) => o.textContent),
-    ).toEqual(['Normal', 'Spec', 'Mission']);
+        .map((option) => option.textContent);
+      await user.click(screen.getByTestId(`${testId}-menu-close`));
+      return labels;
+    };
+    expect(await optionsOf('session-autonomy-select')).toEqual(['Off', 'High']);
+    expect(await optionsOf('session-mode-select')).toEqual(['Normal', 'Spec', 'Mission']);
   });
 
   it('offers only the efforts the model supports and marks its default', async () => {
+    const user = userEvent.setup();
     setup(BASE);
     const select = screen.getByTestId('session-reasoning-select');
-    await waitFor(() => expect(within(select).getAllByRole('option')).toHaveLength(3));
+    await waitFor(() => expect(select).toBeEnabled());
+    await user.click(select);
+    const menu = await screen.findByTestId('session-reasoning-select-menu');
     expect(
-      within(select)
+      within(menu)
         .getAllByRole('option')
-        .map((o) => o.textContent),
+        .map((option) => option.textContent),
     ).toEqual(['Low', 'Medium (default)', 'High']);
   });
 
@@ -130,14 +136,20 @@ describe('SessionSettingsSheet', () => {
     await waitFor(() =>
       expect(apply).toHaveBeenCalledWith({ modelId: 'claude-x', reasoningEffort: 'off' }),
     );
-    await waitFor(() => expect(screen.getByTestId('session-reasoning-select')).toHaveValue('off'));
+    await waitFor(() =>
+      expect(screen.getByTestId('session-reasoning-select')).toHaveAttribute(
+        'data-value',
+        'off',
+      ),
+    );
   });
 
   it('persists autonomy and mode changes', async () => {
     const { apply } = setup(BASE);
     const user = userEvent.setup();
-    await user.selectOptions(await screen.findByTestId('session-autonomy-select'), 'high');
-    await user.selectOptions(screen.getByTestId('session-mode-select'), 'mission');
+    await screen.findByTestId('session-autonomy-select');
+    await chooseOption(user, 'session-autonomy-select', 'high');
+    await chooseOption(user, 'session-mode-select', 'mission');
     expect(apply).toHaveBeenCalledWith({ autonomyLevel: 'high' });
     expect(apply).toHaveBeenCalledWith({ interactionMode: 'mission' });
   });
@@ -151,7 +163,10 @@ describe('SessionSettingsSheet', () => {
     });
     expect(await screen.findByTestId('session-spec-model-select')).toHaveTextContent('Claude X');
     await waitFor(() =>
-      expect(screen.getByTestId('session-spec-reasoning-select')).toHaveValue('max'),
+      expect(screen.getByTestId('session-spec-reasoning-select')).toHaveAttribute(
+        'data-value',
+        'max',
+      ),
     );
   });
 
@@ -167,10 +182,11 @@ describe('SessionSettingsSheet', () => {
       throw new Error('socket closed');
     });
     const user = userEvent.setup();
-    await user.selectOptions(await screen.findByTestId('session-autonomy-select'), 'high');
+    await screen.findByTestId('session-autonomy-select');
+    await chooseOption(user, 'session-autonomy-select', 'high');
 
     expect(await screen.findByTestId('session-settings-error')).toBeInTheDocument();
-    expect(screen.getByTestId('session-autonomy-select')).toHaveValue('off');
+    expect(screen.getByTestId('session-autonomy-select')).toHaveAttribute('data-value', 'off');
     expect(state.current.autonomyLevel).toBe('off');
   });
 
@@ -178,18 +194,20 @@ describe('SessionSettingsSheet', () => {
     const { apply } = setup(BASE);
     useConnectionStore.setState({ status: 'offline' });
     const user = userEvent.setup();
-    await user.selectOptions(await screen.findByTestId('session-autonomy-select'), 'high');
+    await screen.findByTestId('session-autonomy-select');
+    await chooseOption(user, 'session-autonomy-select', 'high');
 
     expect(await screen.findByTestId('session-settings-error')).toBeInTheDocument();
     expect(apply).not.toHaveBeenCalled();
-    expect(screen.getByTestId('session-autonomy-select')).toHaveValue('off');
+    expect(screen.getByTestId('session-autonomy-select')).toHaveAttribute('data-value', 'off');
   });
 
   it('clears the failure text when the connection is ready again', async () => {
     setup(BASE);
     useConnectionStore.setState({ status: 'offline' });
     const user = userEvent.setup();
-    await user.selectOptions(await screen.findByTestId('session-autonomy-select'), 'high');
+    await screen.findByTestId('session-autonomy-select');
+    await chooseOption(user, 'session-autonomy-select', 'high');
     expect(await screen.findByTestId('session-settings-error')).toBeInTheDocument();
 
     act(() => useConnectionStore.setState({ status: 'ready' }));
@@ -203,7 +221,8 @@ describe('SessionSettingsSheet', () => {
       throw new Error('socket closed');
     });
     const user = userEvent.setup();
-    await user.selectOptions(await screen.findByTestId('session-autonomy-select'), 'high');
+    await screen.findByTestId('session-autonomy-select');
+    await chooseOption(user, 'session-autonomy-select', 'high');
     expect(await screen.findByTestId('session-settings-error')).toBeInTheDocument();
 
     setOpen(false);
@@ -217,7 +236,11 @@ describe('SessionSettingsSheet', () => {
     await screen.findByTestId('session-autonomy-select');
     state.current = { ...state.current, autonomyLevel: 'medium' };
     await waitFor(
-      () => expect(screen.getByTestId('session-autonomy-select')).toHaveValue('medium'),
+      () =>
+        expect(screen.getByTestId('session-autonomy-select')).toHaveAttribute(
+          'data-value',
+          'medium',
+        ),
       {
         timeout: 3000,
       },

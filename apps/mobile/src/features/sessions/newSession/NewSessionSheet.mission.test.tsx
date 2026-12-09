@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import type { DaemonConnection } from '@droidmobile/daemon-client';
 import { AppProviders } from '../../../test/render-app';
+import { chooseOption } from '../../../test/chooseOption';
 import { dismissTopOverlay } from '../../../components/backDismiss';
 import { NewSessionSheet } from './NewSessionSheet';
 
@@ -59,15 +60,15 @@ describe('NewSessionSheet mission mode', () => {
   it('recommends High autonomy for Mission without changing the selected level', async () => {
     const { connection } = fakeConnection({ modelId: 'model-x', autonomyLevel: 'low' });
     const { user } = await renderReady(connection);
-    const autonomy = screen.getByTestId('session-new-autonomy') as HTMLSelectElement;
-    await waitFor(() => expect(autonomy.value).toBe('low'));
+    const autonomy = screen.getByTestId('session-new-autonomy');
+    await waitFor(() => expect(autonomy).toHaveAttribute('data-value', 'low'));
 
     await user.click(screen.getByTestId('session-new-mode-mission'));
 
     expect(screen.getByTestId('session-new-mission-hint')).toHaveTextContent(/High/);
-    expect(autonomy.value).toBe('low');
-    await user.selectOptions(autonomy, 'off');
-    expect(autonomy.value).toBe('off');
+    expect(autonomy).toHaveAttribute('data-value', 'low');
+    await chooseOption(user, 'session-new-autonomy', 'off');
+    expect(autonomy).toHaveAttribute('data-value', 'off');
   });
 
   it('asks for cost confirmation and creates nothing on Cancel', async () => {
@@ -91,7 +92,7 @@ describe('NewSessionSheet mission mode', () => {
     });
     const { user, onCreated } = await renderReady(connection);
     await user.click(screen.getByTestId('session-new-mode-mission'));
-    await user.selectOptions(screen.getByTestId('session-new-autonomy'), 'low');
+    await chooseOption(user, 'session-new-autonomy', 'low');
 
     await user.click(screen.getByTestId('session-new-create'));
     expect(createSession).not.toHaveBeenCalled();

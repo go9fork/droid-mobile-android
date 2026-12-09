@@ -2,6 +2,7 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { AddMcpServerInput } from '@droidmobile/daemon-client';
+import { Select } from '../../../components/Select';
 import { Sheet } from '../../../components/Sheet';
 import { MCP_TRANSPORTS, validateMcpForm } from './mcpForm';
 import type {
@@ -105,24 +106,16 @@ function AddMcpForm({
 
   return (
     <form className="mcp-form" noValidate onSubmit={(event) => void submit(event)}>
-      <div className="field">
-        <label className="field__label" htmlFor="mcp-add-type">
-          {t('mcp.form.transport')}
-        </label>
-        <select
-          id="mcp-add-type"
-          className="field__control"
-          data-testid="mcp-add-type"
-          value={values.type}
-          onChange={(event) => set('type', event.target.value as McpTransport)}
-        >
-          {MCP_TRANSPORTS.map((transport) => (
-            <option key={transport} value={transport}>
-              {t(`mcp.form.transports.${transport}`)}
-            </option>
-          ))}
-        </select>
-      </div>
+      <Select
+        testId="mcp-add-type"
+        label={t('mcp.form.transport')}
+        value={values.type}
+        options={MCP_TRANSPORTS.map((transport) => ({
+          value: transport,
+          label: t(`mcp.form.transports.${transport}`),
+        }))}
+        onChange={(next) => set('type', next as McpTransport)}
+      />
       <Field
         field="name"
         label={t('mcp.form.name')}

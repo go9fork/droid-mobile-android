@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ConnectionError, DaemonClientError } from '@droidmobile/daemon-client';
 import type { DaemonConnection, McpServer, McpTool } from '@droidmobile/daemon-client';
 import { renderAppAt } from '../../../test/render-app';
+import { chooseOption } from '../../../test/chooseOption';
 import { useConnectionStore } from '../../../stores/connection';
 
 const openExternal = vi.hoisted(() => vi.fn(() => true));
@@ -155,16 +156,20 @@ describe('McpScreen add', () => {
   it('offers exactly the stdio, http and sse transports', async () => {
     setup([STDIO]);
     await userEvent.click(await screen.findByTestId('mcp-add'));
-    const options = within(screen.getByTestId('mcp-add-type'))
+    await userEvent.click(screen.getByTestId('mcp-add-type'));
+    const menu = await screen.findByTestId('mcp-add-type-menu');
+    const options = within(menu)
       .getAllByRole('option')
-      .map((option) => (option as HTMLOptionElement).value);
+      .map((option) =>
+        (option.getAttribute('data-testid') ?? '').replace('mcp-add-type-option-', ''),
+      );
     expect(options).toEqual(['stdio', 'http', 'sse']);
   });
 
   it('adds an http server and shows the daemon-reported row', async () => {
     const { mcp } = setup([STDIO]);
     await userEvent.click(await screen.findByTestId('mcp-add'));
-    await userEvent.selectOptions(screen.getByTestId('mcp-add-type'), 'http');
+    await chooseOption(userEvent, 'mcp-add-type', 'http');
     await userEvent.type(screen.getByTestId('mcp-add-name'), 'val-http-dummy');
     await userEvent.type(screen.getByTestId('mcp-add-url'), 'http://127.0.0.1:3199/mcp');
     await userEvent.click(screen.getByTestId('mcp-add-submit'));
@@ -200,7 +205,7 @@ describe('McpScreen add', () => {
     await userEvent.click(await screen.findByTestId('mcp-add'));
     const submit = screen.getByTestId('mcp-add-submit');
 
-    await userEvent.selectOptions(screen.getByTestId('mcp-add-type'), 'http');
+    await chooseOption(userEvent, 'mcp-add-type', 'http');
     await userEvent.type(screen.getByTestId('mcp-add-url'), 'http://127.0.0.1:3199/mcp');
     await userEvent.click(submit);
     expect(screen.getByTestId('mcp-add-name-error')).toHaveTextContent('Enter a name');
@@ -218,7 +223,7 @@ describe('McpScreen add', () => {
     expect(screen.getByTestId('mcp-add-url-error')).toHaveTextContent('valid http');
     expect(screen.getByTestId('mcp-add-name')).toHaveValue('fresh');
 
-    await userEvent.selectOptions(screen.getByTestId('mcp-add-type'), 'stdio');
+    await chooseOption(userEvent, 'mcp-add-type', 'stdio');
     await userEvent.click(submit);
     expect(screen.getByTestId('mcp-add-command-error')).toHaveTextContent('Enter a command');
 
