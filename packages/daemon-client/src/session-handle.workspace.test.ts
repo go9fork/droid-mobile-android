@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { ConnectedDroidSession } from '@factory/droid-sdk';
+import type { DroidSession } from '@factory/droid-sdk';
 import { SessionHandle } from './session-handle';
 import type { SessionHost } from './session-handle';
 
@@ -15,7 +15,7 @@ describe('SessionHandle workspace methods', () => {
 
     const handle = new SessionHandle('s-ws', host);
     handle.attach(
-      { id: 's-ws', settings: {}, cwd: '/initial/dir' } as unknown as ConnectedDroidSession,
+      { id: 's-ws', settings: {}, cwd: '/initial/dir' } as unknown as DroidSession,
       1,
     );
     expect(handle.cwd).toBe('/initial/dir');
@@ -40,7 +40,7 @@ describe('SessionHandle workspace methods', () => {
 
     const handle = new SessionHandle('s-ws', host);
     handle.attach(
-      { id: 's-ws', settings: {}, cwd: '/some/dir' } as unknown as ConnectedDroidSession,
+      { id: 's-ws', settings: {}, cwd: '/some/dir' } as unknown as DroidSession,
       1,
     );
 
@@ -72,7 +72,7 @@ describe('SessionHandle workspace methods', () => {
       id: 's-stream',
       cwd: '/stream/initial',
       stream: vi.fn(() => rawStream()),
-    } as unknown as ConnectedDroidSession;
+    } as unknown as DroidSession;
 
     const host = {
       currentDroidToken: () => 1,

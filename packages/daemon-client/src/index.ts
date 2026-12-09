@@ -1,5 +1,5 @@
 /**
- * @droidmobile/daemon-client — adapter over @factory/droid-sdk 0.9.1.
+ * @droidmobile/daemon-client — adapter over @factory/droid-sdk 0.12.0.
  *
  * The UI never imports the SDK directly; all daemon access goes through this
  * package. Pure TypeScript, no React.

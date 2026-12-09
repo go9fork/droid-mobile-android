@@ -1028,8 +1028,7 @@
         "confirm": "Compactează",
         "progress": "Se compactează conversația…",
         "failed": "Conversația nu a putut fi compactată.",
-        "removed": "Mesaje eliminate prin compactare: {{count}}",
-        "successor": "Continuă în sesiunea {{id}}."
+        "removed": "Mesaje eliminate prin compactare: {{count}}"
       },
       "rewind": {
         "menu": "Derulare înapoi",

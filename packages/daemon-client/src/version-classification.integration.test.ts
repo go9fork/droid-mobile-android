@@ -14,8 +14,8 @@ import { probeDaemonIdentity } from './probe';
 import { createDaemonConnection } from './connection';
 
 const DAEMON_URL = 'ws://127.0.0.1:3101';
-// The SDK 0.9.1 protocol constant (FACTORY_PROTOCOL_VERSION).
-const SDK_PROTOCOL_VERSION = '1.201.1';
+// The SDK 0.12.0 protocol constant (FACTORY_PROTOCOL_VERSION).
+const SDK_PROTOCOL_VERSION = '1.417.0';
 const API_KEY = process.env.FACTORY_API_KEY;
 const PROBE_KEY = 'fk-invalid-validation-probe';
 

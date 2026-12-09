@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { ConnectedDroidSession } from '@factory/droid-sdk';
+import type { DroidSession } from '@factory/droid-sdk';
 import { SessionHandle } from './session-handle';
 import type { SessionHost } from './session-handle';
 import {
@@ -45,7 +45,7 @@ describe('SessionHandle git methods', () => {
 
     const handle = new SessionHandle('s-git', host);
     handle.attach(
-      { id: 's-git', settings: {}, cwd: '/some/repo' } as unknown as ConnectedDroidSession,
+      { id: 's-git', settings: {}, cwd: '/some/repo' } as unknown as DroidSession,
       1,
     );
 
@@ -59,11 +59,9 @@ describe('SessionHandle git methods', () => {
       statuses: [
         {
           subject: {
-            kind: 'branch' as Parameters<
-              SessionHost['resolvePullRequestStatuses']
-            >[0]['lookups'][number]['subject']['kind'],
+            kind: 'branch',
             sessionId: 's-git',
-          },
+          } as Parameters<SessionHost['resolvePullRequestStatuses']>[0]['lookups'][number]['subject'],
           branch: 'feat/test',
           status: {
             state: 'open',
@@ -85,7 +83,7 @@ describe('SessionHandle git methods', () => {
 
     const handle = new SessionHandle('s-git', host);
     handle.attach(
-      { id: 's-git', settings: {}, cwd: '/some/repo' } as unknown as ConnectedDroidSession,
+      { id: 's-git', settings: {}, cwd: '/some/repo' } as unknown as DroidSession,
       1,
     );
 

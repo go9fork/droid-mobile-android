@@ -23,7 +23,7 @@ describe('ConnectionNotices', () => {
     renderNotices();
     act(() => {
       useConnectionStore.setState({
-        versionWarning: { localFactoryProtocolVersion: '1.201.1', peerFactoryProtocolVersion: '1.244.0' },
+        versionWarning: { localFactoryProtocolVersion: '1.417.0', peerFactoryProtocolVersion: '1.244.0' },
       });
     });
     const toast = await screen.findByTestId('toast');

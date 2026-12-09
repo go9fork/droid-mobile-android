@@ -7,7 +7,7 @@ publish or distribute a build.
 
 ## What the app uses
 
-- The official, Apache-2.0 licensed `@factory/droid-sdk` (exact version 0.9.1, root entry point),
+- The official, Apache-2.0 licensed `@factory/droid-sdk` (exact version 0.12.0, root entry point),
   talking to **your own** `droid daemon` over WebSocket.
 - **Your own Factory API key** (`fk-...`), which you type in or paste. It is stored in Android
   Keystore-backed storage and sent only to your daemon.

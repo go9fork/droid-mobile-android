@@ -1,7 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
-import { ExecuteRewindResultSchema } from '@factory/droid-sdk';
 import type {
   RewindInfo,
   RewindResult,
@@ -69,13 +68,11 @@ describe('CompactSheet', () => {
     expect(compact).not.toHaveBeenCalled();
   });
 
-  it('shows progress while compacting, then the daemon removedCount and successor', async () => {
-    let finish: (value: { newSessionId: string; removedCount: number }) => void = () => {};
+  it('shows progress while compacting, then the daemon removedCount', async () => {
+    let finish: (value: { removedCount: number }) => void = () => {};
     const compact = vi.fn(
       () =>
-        new Promise<{ newSessionId: string; removedCount: number }>(
-          (resolve) => (finish = resolve),
-        ),
+        new Promise<{ removedCount: number }>((resolve) => (finish = resolve)),
     );
     const onCompacted = vi.fn();
     wrap(
@@ -89,14 +86,14 @@ describe('CompactSheet', () => {
     await userEvent.click(screen.getByTestId('session-compact-confirm'));
     expect(await screen.findByTestId('session-compact-progress')).toBeInTheDocument();
     expect(compact).toHaveBeenCalledWith('keep the plan');
-    finish({ newSessionId: 'c1', removedCount: 9 });
+    finish({ removedCount: 9 });
     expect(await screen.findByTestId('session-compact-removed')).toHaveAttribute(
       'data-removed',
       '9',
     );
     expect(screen.getByTestId('session-compact-removed')).toHaveTextContent('9');
-    expect(screen.getByTestId('session-compact-successor')).toHaveTextContent('c1');
-    expect(onCompacted).toHaveBeenCalledWith({ newSessionId: 'c1', removedCount: 9 });
+    expect(screen.queryByTestId('session-compact-successor')).not.toBeInTheDocument();
+    expect(onCompacted).toHaveBeenCalledWith({ removedCount: 9 });
   });
 });
 
@@ -195,16 +192,14 @@ describe('RewindSheet', () => {
 });
 
 describe('RewindResultView', () => {
-  const parse = (value: unknown): RewindResult => ExecuteRewindResultSchema.parse(value);
-
   it('names both failed counts and still shows the restored and deleted counts', () => {
-    const result = parse({
+    const result: RewindResult = {
       newSessionId: 'n',
       restoredCount: 4,
       deletedCount: 5,
       failedRestoreCount: 1,
       failedDeleteCount: 2,
-    });
+    };
     wrap(<RewindResultView result={result} />);
     const failure = screen.getByTestId('session-rewind-failure');
     expect(failure).toHaveTextContent('1');
@@ -214,13 +209,13 @@ describe('RewindResultView', () => {
   });
 
   it('renders no failure message when nothing failed', () => {
-    const result = parse({
+    const result: RewindResult = {
       newSessionId: 'n',
       restoredCount: 1,
       deletedCount: 1,
       failedRestoreCount: 0,
       failedDeleteCount: 0,
-    });
+    };
     wrap(<RewindResultView result={result} />);
     expect(screen.queryByTestId('session-rewind-failure')).not.toBeInTheDocument();
   });

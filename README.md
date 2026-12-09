@@ -201,7 +201,7 @@ flowchart LR
 | UI                | React, React Router, Zustand                                                                         | 19.3.0, 7.18.4, 5.0.15                            |
 | Language          | TypeScript                                                                                           | 6.0.3 (bridge: 7.0.2)                             |
 | Build tool        | Vite                                                                                                 | 8.3.2                                             |
-| Daemon protocol   | `@factory/droid-sdk` (Apache-2.0)                                                                    | 0.9.1                                             |
+| Daemon protocol   | `@factory/droid-sdk` (Apache-2.0)                                                                    | 0.12.0                                            |
 | UI libraries      | i18next / react-i18next, xterm.js, react-markdown, highlight.js, TanStack Virtual                    | 26.4.2 / 17.0.15, 6.0.0, 10.1.0, 11.11.1, 3.14.13 |
 | Native plugins    | Secure storage, biometric auth, Firebase Messaging, ML Kit barcode scanning, Filesystem, Preferences | see `apps/mobile/package.json`                    |
 | Push bridge       | Fastify, firebase-admin, @fastify/rate-limit                                                         | 5.12.5, 14.5.0, 11.2.0                            |
@@ -271,7 +271,7 @@ its signature as described in [docs/release.md](docs/release.md), or build it fr
 adb install apps\mobile\android\app\build\outputs\apk\release\app-release.apk
 ```
 
-The current version is 1.0.1 ([changelog](CHANGELOG.md)); it installs over 1.0.0 and keeps your
+The current version is 1.0.2 ([changelog](CHANGELOG.md)); it installs over 1.0.1 and keeps your
 saved connections.
 
 ### 3. Connect

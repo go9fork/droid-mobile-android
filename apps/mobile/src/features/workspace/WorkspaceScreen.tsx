@@ -158,9 +158,9 @@ export function WorkspaceScreen() {
               lookups: [
                 {
                   subject: {
-                    kind: 'branch' as DaemonResolvePullRequestStatusesRequestParams['lookups'][number]['subject']['kind'],
+                    kind: 'branch',
                     sessionId: targetSessionId,
-                  },
+                  } as DaemonResolvePullRequestStatusesRequestParams['lookups'][number]['subject'],
                 },
               ],
             });

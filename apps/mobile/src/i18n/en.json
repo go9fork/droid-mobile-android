@@ -1025,8 +1025,7 @@
         "confirm": "Compact",
         "progress": "Compacting the conversation…",
         "failed": "The conversation could not be compacted.",
-        "removed": "Messages removed by compaction: {{count}}",
-        "successor": "Continue in session {{id}}."
+        "removed": "Messages removed by compaction: {{count}}"
       },
       "rewind": {
         "menu": "Rewind",

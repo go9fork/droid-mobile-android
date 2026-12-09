@@ -25,7 +25,7 @@ describe('buildLogReport', () => {
     generatedAt: '2026-10-06T10:00:00.000Z',
     appVersion: '1.0.0',
     platform: 'android',
-    sdkVersion: '0.9.1',
+    sdkVersion: '0.12.0',
     daemonVersion: '0.232.0',
     protocolVersion: '1.244.0',
     status: 'ready',

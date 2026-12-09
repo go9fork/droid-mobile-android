@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { ConnectedDroidSession } from '@factory/droid-sdk';
+import type { DroidSession } from '@factory/droid-sdk';
 import { SessionHandle } from './session-handle';
 import type { SessionHost } from './session-handle';
 
 function setup(initial: Record<string, unknown>) {
-  const session = { id: 's', settings: initial, cwd: '/w' } as unknown as ConnectedDroidSession;
+  const session = { id: 's', settings: initial, cwd: '/w' } as unknown as DroidSession;
   const updateSettingsById = vi.fn(async () => {});
   const host = {
     currentDroidToken: () => 1,
@@ -42,7 +42,7 @@ describe('SessionHandle settings', () => {
       getContextBreakdownById: vi.fn(async () => breakdown),
     } as unknown as SessionHost;
     const handle = new SessionHandle('s-ctx', host);
-    handle.attach({ id: 's-ctx', settings: {}, cwd: '/w' } as unknown as ConnectedDroidSession, 1);
+    handle.attach({ id: 's-ctx', settings: {}, cwd: '/w' } as unknown as DroidSession, 1);
     await expect(handle.getContextBreakdown()).resolves.toBe(breakdown);
     expect(host.getContextBreakdownById).toHaveBeenCalledWith('s-ctx');
   });

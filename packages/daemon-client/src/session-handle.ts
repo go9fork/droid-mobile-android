@@ -5,10 +5,11 @@
  * stale attachment, the next call re-resumes on the current connection.
  */
 import type {
-  ConnectedDroidSession,
   ContextBreakdownResult,
+  DroidSession,
   ForkSessionOptions,
   GetRewindInfoResult,
+  QueuePlacement,
   RewindSessionParams,
   SessionSettings,
   UpdateSessionSettingsOptions,
@@ -28,7 +29,7 @@ import { snapshotOf, toUpdateOptions } from './settings';
 import type { SessionSettingsSnapshot, SettingsPatch } from './settings';
 
 /** Stream option shape of the facade's session.stream (SDK type not re-exported). */
-type FacadeStreamOptions = NonNullable<Parameters<ConnectedDroidSession['stream']>[1]>;
+type FacadeStreamOptions = NonNullable<Parameters<DroidSession['stream']>[1]>;
 
 export interface StreamOptions {
   images?: FacadeStreamOptions['images'];
@@ -40,9 +41,19 @@ export interface StreamOptions {
 /** The daemon's context-window breakdown for a session. */
 export type ContextBreakdown = ContextBreakdownResult;
 
-export type ForkResult = Awaited<ReturnType<ConnectedDroidSession['fork']>>;
-export type CompactResult = Awaited<ReturnType<ConnectedDroidSession['compact']>>;
-export type RewindResult = Awaited<ReturnType<ConnectedDroidSession['rewind']>>;
+export interface ForkResult {
+  newSessionId: string;
+}
+export interface CompactResult {
+  removedCount: number;
+}
+export interface RewindResult {
+  newSessionId: string;
+  restoredCount: number;
+  deletedCount: number;
+  failedRestoreCount: number;
+  failedDeleteCount: number;
+}
 export type RewindInfo = GetRewindInfoResult;
 export type RewindParams = RewindSessionParams;
 
@@ -51,7 +62,7 @@ export interface SessionHost {
   /** Monotonic token of the current underlying connection. */
   currentDroidToken(): number;
   /** Re-resumes the session on the current connection and attaches the handle. */
-  reattachSession(sessionId: string): Promise<ConnectedDroidSession>;
+  reattachSession(sessionId: string): Promise<DroidSession>;
   /**
    * Maps a failed SDK call to a typed error, emitting the advisory version
    * warning when applicable. 	ransport is true only for a real connection loss
@@ -93,44 +104,13 @@ export interface SessionHost {
   ): Promise<DaemonResolvePullRequestStatusesResult>;
 }
 
-/**
- * The facade's stream() refuses to start while a turn runs, and its public
- * surface has no way to add a queued message. The controller underneath owns
- * the ddUserMessage call the daemon queues on; this is the one place that
- * reaches for it (pinned SDK 0.9.1), checked at runtime so a changed SDK fails
- * with a clear error instead of a TypeError.
- */
-interface QueueingController {
-  addUserMessage(
-    sessionId: string,
-    params: {
-      messageId: string;
-      text: string;
-      images?: StreamOptions['images'];
-      files?: StreamOptions['files'];
-      queuePlacement: 'end_of_loop';
-      userMessageSource: 'sdk';
-    },
-    requestId: string,
-  ): Promise<unknown>;
-}
-
-function queueingController(session: ConnectedDroidSession): QueueingController {
-  const controller = (session as unknown as { controller?: Partial<QueueingController> })
-    .controller;
-  if (!controller || typeof controller.addUserMessage !== 'function') {
-    throw new Error('This SDK version cannot queue messages during a running turn.');
-  }
-  return controller as QueueingController;
-}
-
 export class SessionHandle {
   constructor(
     readonly id: string,
     private readonly host: SessionHost,
   ) {}
 
-  private underlying: ConnectedDroidSession | undefined;
+  private underlying: DroidSession | undefined;
   private attachedDroidToken = -1;
   private lastSettings: Readonly<SessionSettings> | undefined;
   private lastCwd: string | undefined;
@@ -140,7 +120,7 @@ export class SessionHandle {
   private readonly settingsInFlight = new Set<Promise<unknown>>();
 
   /** @internal Swaps the underlying session after a (re)attach. */
-  attach(session: ConnectedDroidSession, droidToken: number): void {
+  attach(session: DroidSession, droidToken: number): void {
     this.underlying = session;
     this.attachedDroidToken = droidToken;
     this.lastSettings = session.settings;
@@ -221,9 +201,9 @@ export class SessionHandle {
       lookups: [
         {
           subject: {
-            kind: 'branch' as DaemonResolvePullRequestStatusesRequestParams['lookups'][number]['subject']['kind'],
+            kind: 'branch',
             sessionId: this.id,
-          },
+          } as DaemonResolvePullRequestStatusesRequestParams['lookups'][number]['subject'],
           ...(invalidate !== undefined ? { invalidate } : {}),
         },
       ],
@@ -250,7 +230,7 @@ export class SessionHandle {
     );
   }
 
-  private async resolveSession(): Promise<ConnectedDroidSession> {
+  private async resolveSession(): Promise<DroidSession> {
     if (this.underlying && this.attachedDroidToken === this.host.currentDroidToken()) {
       return this.underlying;
     }
@@ -260,8 +240,8 @@ export class SessionHandle {
     return this.host.reattachSession(this.id);
   }
 
-  private async withSession<T>(op: (session: ConnectedDroidSession) => Promise<T>): Promise<T> {
-    let session: ConnectedDroidSession;
+  private async withSession<T>(op: (session: DroidSession) => Promise<T>): Promise<T> {
+    let session: DroidSession;
     await Promise.allSettled([...this.settingsInFlight]);
     try {
       session = await this.resolveSession();
@@ -280,7 +260,7 @@ export class SessionHandle {
     prompt: string,
     options?: StreamOptions,
   ): AsyncGenerator<NormalizedEvent, void, undefined> {
-    let session: ConnectedDroidSession;
+    let session: DroidSession;
     await Promise.allSettled([...this.settingsInFlight]);
     try {
       session = await this.resolveSession();
@@ -319,22 +299,13 @@ export class SessionHandle {
     text: string,
     options?: Pick<StreamOptions, 'images' | 'files'>,
   ): Promise<{ requestId: string }> {
-    return this.withSession(async (session) => {
-      const requestId = globalThis.crypto.randomUUID();
-      await queueingController(session).addUserMessage(
-        session.id,
-        {
-          messageId: requestId,
-          text,
-          images: options?.images,
-          files: options?.files,
-          queuePlacement: 'end_of_loop',
-          userMessageSource: 'sdk',
-        },
-        requestId,
-      );
-      return { requestId };
-    });
+    return this.withSession((session) =>
+      session.queueMessage(text, {
+        ...options,
+        // The SDK enum is string-valued; the literal keeps the SDK chunk lazy.
+        queuePlacement: 'end_of_loop' as QueuePlacement,
+      }),
+    );
   }
 
   /** Deletes a queued message; the daemon will not execute it. */
@@ -388,20 +359,40 @@ export class SessionHandle {
 
   rename(title: string): Promise<void> {
     return this.withSession(async (s) => {
-      await s.rename(title);
+      await s.rename({ title });
     });
   }
 
   fork(options?: ForkSessionOptions): Promise<ForkResult> {
-    return this.withSession((s) => s.fork(options));
+    return this.withSession(async (s) => {
+      const forked = await s.fork(options);
+      const newSessionId = forked.id;
+      // The app opens the new session through its own handle after navigating.
+      await forked.detach().catch(() => undefined);
+      return { newSessionId };
+    });
   }
 
   compact(customInstructions?: string): Promise<CompactResult> {
-    return this.withSession((s) => s.compact(customInstructions));
+    return this.withSession((s) =>
+      s.compact(customInstructions === undefined ? undefined : { customInstructions }),
+    );
   }
 
   rewind(params: RewindSessionParams): Promise<RewindResult> {
-    return this.withSession((s) => s.rewind(params));
+    return this.withSession(async (s) => {
+      const result = await s.rewind(params);
+      const newSessionId = result.session.id;
+      // The app opens the new session through its own handle after navigating.
+      await result.session.detach().catch(() => undefined);
+      return {
+        newSessionId,
+        restoredCount: result.restoredCount,
+        deletedCount: result.deletedCount,
+        failedRestoreCount: result.failedRestoreCount,
+        failedDeleteCount: result.failedDeleteCount,
+      };
+    });
   }
 
   /** Files a rewind to `messageId` would restore, delete, or can no longer restore. */

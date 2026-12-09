@@ -8,6 +8,24 @@ All notable changes to this project are documented here. The format follows
 
 Nothing yet.
 
+## [1.0.2] - 2026-12-09
+
+Daemon SDK upgrade. Version code 3, so it installs over 1.0.1 and keeps your saved connections.
+
+### Fixed
+
+- **Sessions that use Databricks**: the bundled daemon SDK now recognizes
+  `apiProvider: "databricks"` in saved messages, so opening one no longer stops with
+  "the daemon could not restore this session". Other providers added to the daemon after SDK
+  0.9.1 are covered by the same change.
+
+### Changed
+
+- Updated `@factory/droid-sdk` from 0.9.1 to 0.12.0, including its queueing, rename, fork,
+  rewind and pull-request status APIs.
+- **Compact** now compacts the open session in place, as the new SDK does, instead of opening a
+  successor session.
+
 ## [1.0.1] - 2026-10-17
 
 Pairing fixes. Version code 2, so it installs over 1.0.0 and keeps your saved connections.
@@ -99,6 +117,7 @@ agent. It connects to your own `droid daemon` through the Apache-2.0 `@factory/d
 - `tools/pc-helper` PowerShell module: supervised daemon, Tailscale Serve, pairing codes, Droid
   hooks and `Doctor`.
 
-[Unreleased]: https://github.com/kodji7202-code/droid-mobile-android/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/kodji7202-code/droid-mobile-android/compare/v1.0.2...HEAD
+[1.0.2]: https://github.com/kodji7202-code/droid-mobile-android/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/kodji7202-code/droid-mobile-android/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/kodji7202-code/droid-mobile-android/releases/tag/v1.0.0

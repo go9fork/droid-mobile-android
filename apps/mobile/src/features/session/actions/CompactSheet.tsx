@@ -12,7 +12,7 @@ type Stage =
 interface CompactSheetProps {
   handle: SessionHandle | undefined;
   onClose(): void;
-  /** Called with the result as soon as the daemon finished, to show the successor session. */
+  /** Called with the result as soon as the daemon finished compacting in place. */
   onCompacted(result: CompactResult): void;
 }
 
@@ -104,9 +104,6 @@ export function CompactSheet({ handle, onClose, onCompacted }: CompactSheetProps
             data-removed={stage.result.removedCount}
           >
             {t('session.actions.compact.removed', { count: stage.result.removedCount })}
-          </p>
-          <p className="session-actions__hint" data-testid="session-compact-successor">
-            {t('session.actions.compact.successor', { id: stage.result.newSessionId })}
           </p>
           <button
             type="button"

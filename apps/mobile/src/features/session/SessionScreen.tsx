@@ -345,12 +345,8 @@ function SessionScreenContent() {
         <CompactSheet
           handle={action.handle}
           onClose={() => setAction(null)}
-          onCompacted={(result) => {
-            if (result.newSessionId !== id) {
-              navigate(`/sessions/${result.newSessionId}`);
-            } else if (connection) {
-              void open(connection, id, readyEpoch);
-            }
+          onCompacted={() => {
+            if (connection) void open(connection, id, readyEpoch);
           }}
         />
       ) : null}

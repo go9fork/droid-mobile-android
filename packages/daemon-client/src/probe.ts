@@ -18,8 +18,8 @@ export interface DaemonIdentity {
   daemonVersion?: string;
 }
 
-/** The protocol version the SDK 0.9.1 build speaks. */
-export const SDK_FACTORY_PROTOCOL_VERSION = '1.201.1';
+/** The protocol version the SDK 0.12.0 build speaks. */
+export const SDK_FACTORY_PROTOCOL_VERSION = '1.417.0';
 const FACTORY_API_VERSION = '1.0.0';
 /** The daemon sends its status notification right after authenticate; older builds may never send it. */
 const STATUS_NOTIFICATION_WAIT_MS = 1_500;

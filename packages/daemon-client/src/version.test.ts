@@ -22,6 +22,6 @@ describe('SDK_PACKAGE_VERSION', () => {
     const raw = readFileSync(findPackageJson(), 'utf8');
     const pkg = JSON.parse(raw) as { dependencies?: Record<string, string> };
     expect(pkg.dependencies?.['@factory/droid-sdk']).toBe(SDK_PACKAGE_VERSION);
-    expect(SDK_PACKAGE_VERSION).toBe('0.9.1');
+    expect(SDK_PACKAGE_VERSION).toBe('0.12.0');
   });
 });

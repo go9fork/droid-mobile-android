@@ -5,7 +5,7 @@
  */
 import type {
   AutonomyLevel,
-  CreateDaemonSessionOptions,
+  CreateSessionOptions,
   DroidInteractionMode,
   ModelInfo,
   ReasoningEffort,
@@ -59,7 +59,7 @@ export interface ModelSummary {
  * string literals so callers never import the SDK.
  */
 export type CreateSessionRequest = Omit<
-  CreateDaemonSessionOptions,
+  CreateSessionOptions,
   'interactionMode' | 'autonomyLevel'
 > & {
   interactionMode?: InteractionModeValue;

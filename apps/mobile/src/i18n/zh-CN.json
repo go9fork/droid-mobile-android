@@ -1025,8 +1025,7 @@
         "confirm": "压缩",
         "progress": "正在压缩对话…",
         "failed": "无法压缩此对话。",
-        "removed": "压缩移除的消息数：{{count}}",
-        "successor": "请在会话 {{id}} 中继续。"
+        "removed": "压缩移除的消息数：{{count}}"
       },
       "rewind": {
         "menu": "回溯",

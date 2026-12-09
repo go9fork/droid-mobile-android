@@ -24,7 +24,7 @@ describe('AboutScreen', () => {
   it('shows the app version from package.json and the SDK version', () => {
     renderAbout({}, 'offline');
     expect(screen.getByTestId('about-app-version')).toHaveTextContent(packageVersion);
-    expect(screen.getByTestId('about-sdk-version')).toHaveTextContent('0.9.1');
+    expect(screen.getByTestId('about-sdk-version')).toHaveTextContent('0.12.0');
   });
 
   it('reads the daemon and protocol versions on demand while ready', async () => {

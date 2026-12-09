@@ -313,7 +313,7 @@ describe('connectionManager state', () => {
     await manager.connect('ws://127.0.0.1:3105', 'fk-test-key-12345678');
 
     fake.emitWarning({
-      localFactoryProtocolVersion: '1.201.1',
+      localFactoryProtocolVersion: '1.417.0',
       peerFactoryProtocolVersion: '1.244.0',
     });
     expect(manager.getState().versionWarning?.peerFactoryProtocolVersion).toBe('1.244.0');

@@ -2,7 +2,7 @@
  * createDaemonConnection: the adapter's connection core.
  *
  * - One WebSocket, one `daemon.authenticate`, over the SDK facade
- *   `connectToDaemon` (root entrypoint of @factory/droid-sdk 0.9.1).
+ *   `connectToDaemon` (root entrypoint of @factory/droid-sdk 0.12.0).
  * - Status stream: connecting | authenticating | ready | reconnecting |
  *   offline | error.
  * - Reachability by WebSocket connect only; never fetch /health.
@@ -17,9 +17,9 @@
 import type {
   ArchiveSessionOptions,
   ConnectedDroid,
-  ConnectedDroidSession,
-  CreateDaemonSessionOptions,
+  CreateSessionOptions,
   DaemonSessionSummary,
+  DroidSession,
   ListDaemonSessionsOptions,
   OpenedSessionSummary,
   SearchSessionsResult,
@@ -372,10 +372,6 @@ export function createDaemonConnection(options: DaemonConnectionOptions): Daemon
           if (token !== droidToken) return;
           lastFailure = classifyConnectFailure(err);
         },
-        onError: (err) => {
-          if (token !== droidToken) return;
-          void handlePossibleDisconnect(err);
-        },
       });
       missions.attach(droid);
       if (token !== droidToken) {
@@ -648,7 +644,7 @@ export function createDaemonConnection(options: DaemonConnectionOptions): Daemon
     }
   }
 
-  function reattachSession(sessionId: string): Promise<ConnectedDroidSession> {
+  function reattachSession(sessionId: string): Promise<DroidSession> {
     const droid = requireDroid();
     const token = droidToken;
     return mapSdkError(async () => {
@@ -839,7 +835,7 @@ export function createDaemonConnection(options: DaemonConnectionOptions): Daemon
       const session = await mapSdkError(() =>
         droid.sessions.create({
           // String literals and the SDK's string enums share runtime values.
-          ...(createOptions as CreateDaemonSessionOptions),
+          ...(createOptions as CreateSessionOptions),
           ...handlersFor(() => createdId, token),
         }),
       );
@@ -859,7 +855,8 @@ export function createDaemonConnection(options: DaemonConnectionOptions): Daemon
       const handle = handles.get(sessionId);
       return handle && handle.attachedToken() === droidToken && currentDroid ? handle : undefined;
     },
-    listSessions: (listOptions) => mapSdkError(() => requireDroid().sessions.list(listOptions)),
+    listSessions: (listOptions) =>
+      mapSdkError(async () => (await requireDroid().sessions.list(listOptions)).sessions),
     listOpenedSessions: () => mapSdkError(() => requireDroid().sessions.listOpened()),
     searchSessions: (params) => mapSdkError(() => requireDroid().sessions.search(params)),
     renameSession: async (sessionId, title) => {

@@ -35,10 +35,6 @@ interface FakeDroid {
   };
 }
 
-interface ConnectOptions {
-  onError?: (err: unknown) => void;
-}
-
 const sdk = vi.hoisted(() => ({
   connectToDaemon: vi.fn(),
 }));
@@ -117,15 +113,8 @@ describe('disconnect during pending authentication', () => {
   it('does not emit ready when disconnect lands during the session rebind', async () => {
     const first = fakeDroid();
     const second = fakeDroid();
-    const seen: ConnectOptions[] = [];
-    sdk.connectToDaemon.mockImplementationOnce((opts: ConnectOptions) => {
-      seen.push(opts);
-      return Promise.resolve(first);
-    });
-    sdk.connectToDaemon.mockImplementationOnce((opts: ConnectOptions) => {
-      seen.push(opts);
-      return Promise.resolve(second);
-    });
+    sdk.connectToDaemon.mockResolvedValueOnce(first);
+    sdk.connectToDaemon.mockResolvedValueOnce(second);
     const connection = newConnection();
     await connection.connect();
     await connection.createSession({} as never);
@@ -135,7 +124,7 @@ describe('disconnect during pending authentication', () => {
     first.sessions.list.mockRejectedValue(new Error('down'));
     const statuses: string[] = [];
     connection.onStatus((s) => statuses.push(s));
-    seen[0]!.onError?.(new Error('x'));
+    await expect(connection.listSessions()).rejects.toBeDefined();
     await vi.waitFor(() => expect(second.sessions.resume).toHaveBeenCalled());
 
     connection.disconnect();
@@ -149,25 +138,28 @@ describe('disconnect during pending authentication', () => {
 });
 describe('liveness probe fencing', () => {
   it('a late failing probe of the old facade does not tear down its healthy replacement', async () => {
-    const a = fakeDroid();
+    const session = fakeSession();
+    const a = fakeDroid(session);
     const b = fakeDroid();
-    const optionsSeen: ConnectOptions[] = [];
-    sdk.connectToDaemon.mockImplementationOnce((opts: ConnectOptions) => {
-      optionsSeen.push(opts);
-      return Promise.resolve(a);
-    });
-    sdk.connectToDaemon.mockImplementationOnce((opts: ConnectOptions) => {
-      optionsSeen.push(opts);
-      return Promise.resolve(b);
-    });
+    sdk.connectToDaemon.mockResolvedValueOnce(a);
+    sdk.connectToDaemon.mockResolvedValueOnce(b);
     const connection = newConnection();
     await connection.connect();
+    const handle = await connection.createSession({} as never);
 
     const slow = deferred<never>();
     a.sessions.list.mockReturnValueOnce(slow.promise);
     a.sessions.list.mockRejectedValueOnce(new Error('socket gone'));
-    optionsSeen[0]!.onError?.(new Error('e1'));
-    optionsSeen[0]!.onError?.(new Error('e2'));
+    session.stream.mockImplementation(async function* () {
+      yield* [];
+      throw new Error('down');
+    });
+    const failStream = () =>
+      (async () => {
+        for await (const _ of handle.stream('x')) void _;
+      })().catch(() => undefined);
+    void failStream();
+    void failStream();
 
     await vi.waitFor(() => {
       expect(sdk.connectToDaemon).toHaveBeenCalledTimes(2);
@@ -330,15 +322,8 @@ describe('interaction handler ownership', () => {
   it('tags requests with the owning facade generation and reports the facade lost, also before ready', async () => {
     const first = fakeDroid();
     const second = fakeDroid();
-    const seen: ConnectOptions[] = [];
-    sdk.connectToDaemon.mockImplementationOnce((opts: ConnectOptions) => {
-      seen.push(opts);
-      return Promise.resolve(first);
-    });
-    sdk.connectToDaemon.mockImplementationOnce((opts: ConnectOptions) => {
-      seen.push(opts);
-      return Promise.resolve(second);
-    });
+    sdk.connectToDaemon.mockResolvedValueOnce(first);
+    sdk.connectToDaemon.mockResolvedValueOnce(second);
     const requests: Array<{ sessionId: string; generation: number }> = [];
     const lost: number[] = [];
     const connection = createDaemonConnection({
@@ -358,7 +343,7 @@ describe('interaction handler ownership', () => {
     const resumeGate = deferred<FakeSession>();
     second.sessions.resume.mockReturnValueOnce(resumeGate.promise);
     first.sessions.list.mockRejectedValue(new Error('down'));
-    seen[0]!.onError?.(new Error('x'));
+    await expect(connection.listSessions()).rejects.toBeDefined();
     await vi.waitFor(() => expect(second.sessions.resume).toHaveBeenCalled());
 
     const handlers = second.sessions.resume.mock.calls[0]![1] as {
@@ -370,7 +355,7 @@ describe('interaction handler ownership', () => {
     expect(lost).not.toContain(generation);
 
     second.sessions.list.mockRejectedValue(new Error('down again'));
-    seen[1]!.onError?.(new Error('y'));
+    await expect(connection.listSessions()).rejects.toBeDefined();
     await vi.waitFor(() => expect(lost).toContain(generation));
     resumeGate.resolve(fakeSession());
     await flush();

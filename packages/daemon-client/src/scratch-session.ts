@@ -4,7 +4,7 @@
  * needs one owns a scratch session in the user's home folder: created on
  * first use, replaced after a reconnect, closed by release().
  */
-import type { ConnectedDroid, ConnectedDroidSession } from '@factory/droid-sdk';
+import type { ConnectedDroid, DroidSession } from '@factory/droid-sdk';
 import { isNonTransportFailure } from './classify';
 import { DaemonClientError } from './errors';
 
@@ -26,7 +26,7 @@ export interface HomeScratchSession {
 interface ScratchSession {
   id: string;
   generation: number;
-  session: ConnectedDroidSession;
+  session: DroidSession;
 }
 
 export interface HomeScratchSessionOptions {

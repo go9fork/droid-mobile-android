@@ -33,7 +33,7 @@ describe('classifyJsonRpcError', () => {
         message: 'Method not found: daemon.list_models',
         data: {
           protocolVersionMismatch: {
-            localFactoryProtocolVersion: '1.201.1',
+            localFactoryProtocolVersion: '1.417.0',
             peerFactoryProtocolVersion: '1.244.0',
           },
         },
@@ -42,7 +42,7 @@ describe('classifyJsonRpcError', () => {
     );
     expect(result.kind).toBe('version-warning');
     if (result.kind !== 'version-warning') throw new Error('unreachable');
-    expect(result.warning.localFactoryProtocolVersion).toBe('1.201.1');
+    expect(result.warning.localFactoryProtocolVersion).toBe('1.417.0');
     expect(result.warning.peerFactoryProtocolVersion).toBe('1.244.0');
     expect(result.warning.method).toBe('daemon.list_models');
   });
@@ -53,7 +53,7 @@ describe('classifyJsonRpcError', () => {
       message: 'Internal error',
       data: {
         protocolVersionMismatch: {
-          localFactoryProtocolVersion: '1.201.1',
+          localFactoryProtocolVersion: '1.417.0',
           peerFactoryProtocolVersion: '1.244.0',
         },
       },
@@ -66,7 +66,7 @@ describe('classifyJsonRpcError', () => {
       code: -32601,
       message: 'Method not found',
       data: {
-        localFactoryProtocolVersion: '1.201.1',
+        localFactoryProtocolVersion: '1.417.0',
         peerFactoryProtocolVersion: '1.244.0',
       },
     });
@@ -120,7 +120,7 @@ describe('versionWarningOf', () => {
         message: 'Method not found: daemon.list_models',
         data: {
           protocolVersionMismatch: {
-            localFactoryProtocolVersion: '1.201.1',
+            localFactoryProtocolVersion: '1.417.0',
             peerFactoryProtocolVersion: '1.244.0',
             method: 'daemon.list_models',
           },
@@ -140,7 +140,7 @@ describe('versionWarningOf', () => {
         message: 'Internal error',
         data: {
           protocolVersionMismatch: {
-            localFactoryProtocolVersion: '1.201.1',
+            localFactoryProtocolVersion: '1.417.0',
             peerFactoryProtocolVersion: '1.244.0',
           },
         },

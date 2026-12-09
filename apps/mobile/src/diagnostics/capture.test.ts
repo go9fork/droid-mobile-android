@@ -67,7 +67,7 @@ describe('connection events', () => {
     act(() =>
       useConnectionStore.setState({
         versionWarning: {
-          localFactoryProtocolVersion: '1.201.1',
+          localFactoryProtocolVersion: '1.417.0',
           peerFactoryProtocolVersion: '1.244.0',
           method: 'sessions.list',
         },

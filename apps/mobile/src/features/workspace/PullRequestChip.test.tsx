@@ -5,7 +5,7 @@ import { AppProviders } from '../../test/render-app';
 import { PullRequestChip } from './PullRequestChip';
 
 describe('PullRequestChip (VAL-WS-039)', () => {
-  // Result fixtures parsed against the SDK 0.9.1 schema
+  // Result fixtures parsed against the SDK 0.12.0 schema
   const openResult = DaemonResolvePullRequestStatusesResultSchema.parse({
     statuses: [
       {

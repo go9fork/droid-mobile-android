@@ -1,6 +1,6 @@
 /**
  * Mission payloads for tests and the dev fixture route. Every payload is parsed
- * with the SDK 0.9.1 schema it claims to follow, so a shape the SDK would reject
+ * with the SDK 0.12.0 schema it claims to follow, so a shape the SDK would reject
  * fails at import time. They are written by hand, not recorded from a real mission.
  */
 import {

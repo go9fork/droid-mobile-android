@@ -5,4 +5,4 @@
  * packages/daemon-client/package.json (asserted by version.test.ts).
  * Settings > About surfaces it (VAL-ONBOARD-035, VAL-SET-021).
  */
-export const SDK_PACKAGE_VERSION = '0.9.1';
+export const SDK_PACKAGE_VERSION = '0.12.0';

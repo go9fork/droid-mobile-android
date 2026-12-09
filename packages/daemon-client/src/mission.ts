@@ -1,5 +1,5 @@
 /**
- * Mission Control state: a pure model built from SDK 0.9.1 mission snapshots
+ * Mission Control state: a pure model built from SDK 0.12.0 mission snapshots
  * (the `mission` field the daemon returns when a session is resumed) and from
  * the mission notifications (`mission_*` stream events). No React, no I/O.
  */

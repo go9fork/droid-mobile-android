@@ -64,7 +64,7 @@ export function createMissionSource(): MissionSource {
     return created;
   };
   /**
-   * SDK 0.9.1 drops `mission_heartbeat` (the controller ignores it and the store keeps
+   * SDK 0.12.0 drops `mission_heartbeat` (the controller ignores it and the store keeps
    * no timestamp), so the latest one per session is kept here and folded into the
    * snapshot's `updatedAt`. It outlives facades and store snapshots.
    */

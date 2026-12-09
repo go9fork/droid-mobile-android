@@ -86,10 +86,8 @@ describe('fork / compact / rewind against the real daemon (3101)', () => {
         expect(rewound.failedDeleteCount).toBe(0);
         expect(await exists(join(dir, 'hello.txt'))).toBe(false);
 
-        // Compact runs in place on daemon 0.232.0: the returned id is the compacted session's own.
+        // Compact runs in place: the same session keeps its id.
         const compacted = await forkHandle.compact();
-        created.push(compacted.newSessionId);
-        expect(compacted.newSessionId).toBe(fork.newSessionId);
         expect(compacted.removedCount).toBeGreaterThan(0);
       } finally {
         for (const id of created) {
