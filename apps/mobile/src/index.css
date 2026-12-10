@@ -276,23 +276,33 @@ p {
 }
 
 /*
- * Session header: the project name gets its own full-width row, and the path
- * plus model control sit on a compact second row. Keeping the model chip out of
- * the title row stops long folder names from wrapping to three lines on phones.
+ * Session header: one compact row with the project name and path stacked in the
+ * middle. It sticks to the top so the title and session actions stay reachable
+ * while the transcript scrolls; the model and context controls live in the
+ * always-visible composer dock below.
  */
 .session-header {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
+  position: sticky;
+  top: 0;
+  z-index: 8;
   min-width: 0;
+  padding: 0.25rem 0 0.5rem;
+  background: var(--color-bg);
 }
 
 .session-header__top {
   min-width: 0;
 }
 
-.session-header__top .sub-header__title {
+.session-header__titles {
   flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.session-header__top .sub-header__title {
   min-width: 0;
   margin: 0;
   overflow: hidden;
@@ -300,12 +310,29 @@ p {
   white-space: nowrap;
 }
 
-.session-header__meta {
+.session-header__cwd {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.3rem;
   min-width: 0;
-  padding-left: 0.25rem;
+  color: var(--color-fg-muted);
+  font-size: 0.75rem;
+  line-height: 1.3;
+}
+
+.session-header__cwd svg {
+  flex: none;
+}
+
+.session-header__cwd span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.session-screen {
+  gap: 0.75rem;
 }
 
 /* ---- Buttons and form fields -------------------------------------------- */
@@ -1098,20 +1125,6 @@ p {
   font-weight: 600;
 }
 
-.session-screen__model {
-  flex: none;
-  width: auto;
-  max-width: 55%;
-  margin-left: auto;
-  font-size: 0.875rem;
-}
-
-.session-screen__model-name {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .session-settings {
   display: flex;
   flex-direction: column;
@@ -1160,16 +1173,6 @@ p {
   margin-left: auto;
 }
 
-.session-screen__cwd {
-  flex: 1;
-  min-width: 0;
-  color: var(--color-fg-muted);
-  font-size: 0.875rem;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 .session-messages {
   list-style: none;
   margin: 0;
@@ -1180,23 +1183,25 @@ p {
   gap: 12px;
 }
 
-.chat-jump {
-  position: sticky;
-  bottom: 8rem;
-  height: 0;
+.chat-composer__jump {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  left: 0;
   display: flex;
   justify-content: center;
-  z-index: 5;
+  padding-bottom: 0.375rem;
+  pointer-events: none;
 }
 
-.chat-jump__button {
-  align-self: flex-end;
-  min-height: 48px;
+.chat-composer__jump-button {
+  pointer-events: auto;
+  width: 48px;
+  min-width: 48px;
+  height: 48px;
+  padding: 0;
+  border-radius: 999px;
   box-shadow: 0 2px 8px rgb(0 0 0 / 0.3);
-}
-
-.app-shell:has(.app-nav-bar) .chat-jump {
-  bottom: calc(8rem + 53px);
 }
 
 .session-message {
@@ -1338,32 +1343,226 @@ p {
 .chat-composer {
   position: sticky;
   bottom: 0;
+  z-index: 9;
   display: flex;
   flex-direction: column;
   gap: 0.375rem;
-  padding: 0.5rem 0;
+  padding: 0.5rem 0 0.625rem;
   background: var(--color-bg);
 }
 
-.chat-composer__row {
+.chat-composer__status {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
+  justify-content: space-between;
   gap: 0.5rem;
+  min-height: 1rem;
+  padding: 0 0.25rem;
+}
+
+.chat-composer__surface {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+  padding: 0.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: 1.25rem;
+  background: var(--color-surface);
+  box-shadow: 0 4px 18px rgb(0 0 0 / 0.08);
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.chat-composer__surface:focus-within {
+  border-color: color-mix(in srgb, var(--color-accent) 60%, var(--color-border));
+  box-shadow: 0 6px 22px rgb(0 0 0 / 0.12);
 }
 
 .chat-composer__input {
-  flex: 1;
-  min-height: 48px;
+  width: 100%;
+  flex: none;
+  min-height: 2.75rem;
+  max-height: 36dvh;
+  padding: 0.5rem 0.625rem;
+  border: 0;
+  border-radius: 0.95rem;
+  background: transparent;
+  line-height: 1.45;
   resize: none;
+  overflow-y: hidden;
 }
 
-.chat-composer__button {
-  min-height: 48px;
+.chat-composer__input:focus {
+  outline: none;
+}
+
+.chat-composer__toolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+  padding: 0 0.125rem 0.125rem;
+}
+
+.chat-composer__action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0 0.5rem;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--color-fg-muted);
+  font: inherit;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+
+.chat-composer__action:hover {
+  background: var(--color-surface-variant);
+  color: var(--color-fg);
+}
+
+.chat-composer__action:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
+.chat-composer__action:disabled {
+  opacity: 0.45;
+  background: transparent;
+  cursor: default;
+}
+
+.chat-composer__attach-mark {
+  font-size: 1.25rem;
+  font-weight: 400;
+  line-height: 1;
+}
+
+.chat-composer__model {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 18rem;
+  justify-content: flex-start;
+}
+
+.chat-composer__model-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-composer__chevron {
+  flex: none;
+  opacity: 0.65;
+}
+
+.chat-composer__spacer {
+  flex: 1;
+}
+
+.chat-composer__context {
+  flex: none;
+  padding: 0 0.45rem;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.chat-composer__context[data-over='true'] {
+  --context-color: var(--color-warning);
+  color: var(--color-warning);
+}
+
+.context-ring {
+  width: 1rem;
+  height: 1rem;
+  flex: none;
+  border-radius: 50%;
+  background: conic-gradient(
+    var(--context-color, var(--color-accent)) calc(var(--context-value, 0) * 1%),
+    var(--color-border) 0
+  );
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px));
+}
+
+.chat-composer__stop {
+  color: var(--color-danger);
+  background: color-mix(in srgb, var(--color-danger) 12%, transparent);
+}
+
+.chat-composer__stop:hover {
+  background: color-mix(in srgb, var(--color-danger) 20%, transparent);
+  color: var(--color-danger);
+}
+
+.chat-composer__send {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-accent);
+  color: var(--color-accent-fg);
+  cursor: pointer;
+}
+
+.chat-composer__send:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.chat-composer__send:disabled {
+  opacity: 0.35;
+  cursor: default;
 }
 
 .chat-composer__working {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
   margin: 0;
-  font-size: 0.875rem;
+  color: var(--color-fg-muted);
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.chat-composer__working::before {
+  content: '';
+  width: 0.4rem;
+  height: 0.4rem;
+  flex: none;
+  border-radius: 50%;
+  background: var(--color-accent);
+  animation: composer-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes composer-pulse {
+  50% {
+    opacity: 0.4;
+    transform: scale(0.75);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chat-composer__working::before {
+    animation: none;
+  }
+}
+
+.session-model__settings {
+  justify-content: flex-start;
+  width: 100%;
   color: var(--color-fg-muted);
 }
 
@@ -1709,9 +1908,13 @@ p {
 }
 
 .session-screen__usage {
-  margin: 0.25rem 0;
-  font-size: 0.75rem;
+  min-width: 0;
+  margin: 0 0 0 auto;
+  overflow: hidden;
   color: var(--color-fg-muted);
+  font-size: 0.75rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* ---- Chat attachments ------------------------------------------------------ */
@@ -1782,6 +1985,12 @@ p {
 .context-usage__model {
   margin: 0;
   font-weight: 600;
+}
+
+.context-usage__tokens {
+  margin: 0;
+  color: var(--color-fg-muted);
+  font-size: 0.8rem;
 }
 
 .context-usage__totals {

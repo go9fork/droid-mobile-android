@@ -1,7 +1,7 @@
 ﻿import { useTranslation } from 'react-i18next';
 import { MoreIcon } from '../../../components/icons';
 
-export type SessionAction = 'fork' | 'compact' | 'rewind' | 'context';
+export type SessionAction = 'settings' | 'context' | 'fork' | 'compact' | 'rewind';
 
 interface SessionActionsMenuProps {
   open: boolean;
@@ -10,7 +10,7 @@ interface SessionActionsMenuProps {
   onSelect(action: SessionAction): void;
 }
 
-const ACTIONS: SessionAction[] = ['fork', 'compact', 'rewind', 'context'];
+const ACTIONS: SessionAction[] = ['settings', 'context', 'fork', 'compact', 'rewind'];
 
 export function SessionActionsMenu({
   open,
@@ -44,7 +44,9 @@ export function SessionActionsMenu({
               data-testid={`session-action-${action}`}
               onClick={() => onSelect(action)}
             >
-              {t(`session.actions.${action}.menu`)}
+              {action === 'settings'
+                ? t('session.settings.open')
+                : t(`session.actions.${action}.menu`)}
             </button>
           ))}
         </div>

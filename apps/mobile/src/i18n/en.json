@@ -989,6 +989,7 @@
     "title": "Session",
     "model": "Model",
     "modelUnknown": "Unknown model",
+    "modelButton": "Change model (current: {{model}})",
     "offline": "Offline. The conversation reloads when the daemon is reachable again.",
     "loadFailedTitle": "Could not open the session",
     "loadFailed": "The daemon could not resume this session. Try again.",
@@ -1054,6 +1055,7 @@
     "settings": {
       "open": "Session settings",
       "title": "Session settings",
+      "all": "All session settings",
       "model": "Model",
       "reasoning": "Reasoning effort",
       "autonomy": "Autonomy",
@@ -1094,6 +1096,7 @@
     },
     "context": {
       "open": "Context usage",
+      "openWithPercent": "Context usage, {{percent}}% used",
       "title": "Context usage",
       "used": "Used",
       "free": "Free",

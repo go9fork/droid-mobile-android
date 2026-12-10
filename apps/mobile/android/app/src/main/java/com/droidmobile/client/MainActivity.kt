@@ -1,9 +1,11 @@
 package com.droidmobile.client
 
 import android.content.Intent
+import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
 import android.view.View
+import androidx.core.view.WindowCompat
 import com.getcapacitor.BridgeActivity
 
 class MainActivity : BridgeActivity() {
@@ -16,6 +18,27 @@ class MainActivity : BridgeActivity() {
         // Channels exist from the first launch, before the WebView has translated their names.
         NotificationChannels.ensureAll(this)
         excludeFromAutofill()
+        applySystemBarAppearance()
+    }
+
+    // The window background follows DayNight; keep the status/navigation bar icon
+    // appearance in sync when the system switches theme without recreating us.
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        val night = (newConfig.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+            Configuration.UI_MODE_NIGHT_YES
+        applySystemBarAppearance(night)
+    }
+
+    private fun isNightMode(): Boolean =
+        (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+            Configuration.UI_MODE_NIGHT_YES
+
+    private fun applySystemBarAppearance(dark: Boolean = isNightMode()) {
+        WindowCompat.getInsetsController(window, window.decorView).apply {
+            isAppearanceLightStatusBars = !dark
+            isAppearanceLightNavigationBars = !dark
+        }
     }
 
     override fun onNewIntent(intent: Intent) {

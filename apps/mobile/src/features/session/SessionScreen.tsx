@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useMediaQuery } from '../../app/useMediaQuery';
-import { BackIcon, ContextIcon, SettingsIcon } from '../../components/icons';
+import { BackIcon, FolderIcon } from '../../components/icons';
 import { EmptyState } from '../../components/EmptyState';
 import { ErrorState } from '../../components/ErrorState';
 import { Skeleton } from '../../components/Skeleton';
@@ -18,15 +18,16 @@ import { Transcript } from '../chat/Transcript';
 import type { TranscriptHandle } from '../chat/Transcript';
 import { MissionControl } from '../missions/MissionControl';
 import { useMissionView } from '../missions/useMissionView';
-import { UsageChip } from '../chat/UsageChip';
 import type { SessionHandle } from '@droidmobile/daemon-client';
 import { CompactSheet } from './actions/CompactSheet';
 import { ForkSheet } from './actions/ForkSheet';
 import { RewindSheet } from './actions/RewindSheet';
 import { SessionActionsMenu } from './actions/SessionActionsMenu';
 import type { SessionAction } from './actions/SessionActionsMenu';
-import { ContextUsageSheet } from './ContextUsageSheet';
+import { ContextUsageSheet, contextPercent } from './ContextUsageSheet';
+import { SessionModelSheet } from './SessionModelSheet';
 import { SessionSettingsSheet } from './SessionSettingsSheet';
+import { useContextBreakdown } from './useContextBreakdown';
 import { useSettingsSnapshot } from './useSessionSettings';
 
 const HEADER_FOLLOW_INTERVAL_MS = 2000;
@@ -70,6 +71,7 @@ function SessionScreenContent() {
     state.pending.some((item) => item.sessionId === id),
   );
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [modelOpen, setModelOpen] = useState(false);
   const [contextOpen, setContextOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   // The handle is captured when the action opens so a sheet that is still showing its result survives the switch to another session.
@@ -77,7 +79,7 @@ function SessionScreenContent() {
     null,
   );
   const { showToast } = useToast();
-  const { snapshot } = useSettingsSnapshot(view?.handle, HEADER_FOLLOW_INTERVAL_MS);
+  const { snapshot, refresh } = useSettingsSnapshot(view?.handle, HEADER_FOLLOW_INTERVAL_MS);
   const isMission = snapshot?.interactionMode === 'mission';
   const missionView = useMissionView(id, isMission);
 
@@ -130,11 +132,18 @@ function SessionScreenContent() {
   const loading = view === undefined ? ready : view.status === 'loading';
   const failed = view?.status === 'error';
   const title = folderName(view?.cwd) ?? t('session.title');
-  const contextRefreshKey = [
-    view?.turnActive ? 'busy' : 'idle',
-    view?.usage?.inputTokens ?? 0,
-    view?.usage?.outputTokens ?? 0,
-  ].join(':');
+  // A turn's token updates can arrive many times; refresh the context breakdown
+  // once when it ends, not on every streamed usage event.
+  const contextRefreshKey = view?.turnActive
+    ? 'busy'
+    : [view?.usage?.inputTokens ?? 0, view?.usage?.outputTokens ?? 0].join(':');
+  // Loaded even while the sheet is closed: the composer ring keeps the current
+  // context percentage in view, and opening the sheet reuses this result.
+  const context = useContextBreakdown(view?.handle, true, contextRefreshKey);
+  const contextUsedPercent =
+    context.state.status === 'ready'
+      ? contextPercent(context.state.data.usedTokens, context.state.data.contextBudget)
+      : undefined;
 
   return (
     <section
@@ -160,53 +169,36 @@ function SessionScreenContent() {
                 <BackIcon />
               </button>
             )}
-            <h2 className="sub-header__title" id="session-title" data-testid="session-title">
-              {title}
-            </h2>
+            <div className="session-header__titles">
+              <h2 className="sub-header__title" id="session-title" data-testid="session-title">
+                {title}
+              </h2>
+              {view?.cwd ? (
+                <p className="session-header__cwd" data-testid="session-cwd" title={view.cwd}>
+                  <FolderIcon width="14" height="14" />
+                  <span>{view.cwd}</span>
+                </p>
+              ) : null}
+            </div>
             <SessionActionsMenu
               open={menuOpen}
               disabled={view?.status !== 'ready' || view.turnActive}
               onToggle={() => setMenuOpen((value) => !value)}
               onSelect={(kind) => {
                 setMenuOpen(false);
-                if (kind === 'context') setContextOpen(true);
-                else setAction({ kind, handle: view?.handle });
+                if (kind === 'settings') {
+                  setSettingsOpen(true);
+                  return;
+                }
+                if (kind === 'context') {
+                  setContextOpen(true);
+                  return;
+                }
+                setAction({ kind, handle: view?.handle });
               }}
             />
           </div>
-          <div className="session-header__meta">
-            {view?.cwd ? (
-              <p className="session-screen__cwd" data-testid="session-cwd" title={view.cwd}>
-                {view.cwd}
-              </p>
-            ) : null}
-            <button
-              type="button"
-              className="btn btn--ghost"
-              data-testid="session-context-open"
-              aria-label={t('session.context.open')}
-              disabled={view?.status !== 'ready'}
-              onClick={() => setContextOpen(true)}
-            >
-              <ContextIcon />
-            </button>
-            <button
-              type="button"
-              className="btn btn--secondary session-screen__model"
-              data-testid="session-settings-open"
-              aria-label={t('session.settings.open')}
-              disabled={view?.status !== 'ready'}
-              onClick={() => setSettingsOpen(true)}
-            >
-              <SettingsIcon />
-              <span className="session-screen__model-name">
-                {snapshot?.modelId ?? t('session.modelUnknown')}
-              </span>
-            </button>
-          </div>
         </div>
-
-        <UsageChip usage={view?.usage} />
 
         {!ready ? (
           <p
@@ -291,19 +283,6 @@ function SessionScreenContent() {
           </p>
         ) : null}
 
-        {away ? (
-          <div className="chat-jump">
-            <button
-              type="button"
-              className="btn btn--primary chat-jump__button"
-              data-testid="chat-jump-latest"
-              onClick={jumpToLatest}
-            >
-              {t('session.jumpToLatest')}
-            </button>
-          </div>
-        ) : null}
-
         <ChatComposer
           queued={view?.queued ?? []}
           restored={view?.restored}
@@ -314,11 +293,28 @@ function SessionScreenContent() {
           workingState={awaitingApproval ? WAITING_STATE : (view?.workingState ?? 'idle')}
           disabled={view?.status !== 'ready'}
           stopInDialog={awaitingApproval}
+          usage={view?.usage}
+          modelId={snapshot?.modelId}
+          modelDisabled={view?.status !== 'ready'}
+          onOpenModel={() => setModelOpen(true)}
+          contextPercent={contextUsedPercent}
+          contextDisabled={view?.status !== 'ready'}
+          onOpenContext={() => setContextOpen(true)}
+          jumpVisible={away}
+          onJumpToLatest={jumpToLatest}
           onSend={(text, attachments) => void send(id, text, attachments)}
           onInterrupt={() => void interrupt(id)}
         />
       </div>
 
+      <SessionModelSheet
+        open={modelOpen}
+        onClose={() => setModelOpen(false)}
+        handle={view?.handle}
+        snapshot={snapshot}
+        refresh={refresh}
+        onOpenSettings={() => setSettingsOpen(true)}
+      />
       <SessionSettingsSheet
         open={settingsOpen}
         onClose={() => setSettingsOpen(false)}
@@ -329,6 +325,8 @@ function SessionScreenContent() {
         onClose={() => setContextOpen(false)}
         handle={view?.handle}
         refreshKey={contextRefreshKey}
+        source={context}
+        usage={view?.usage}
       />
       {action?.kind === 'fork' ? (
         <ForkSheet

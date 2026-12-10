@@ -2,7 +2,7 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import i18next from 'i18next';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { ContextBreakdown, SessionHandle } from '@droidmobile/daemon-client';
+import type { ContextBreakdown, SessionHandle, TokenUsage } from '@droidmobile/daemon-client';
 import { AppProviders } from '../../test/render-app';
 import { useConnectionStore } from '../../stores/connection';
 import { ContextUsageSheet, contextPercent } from './ContextUsageSheet';
@@ -26,10 +26,21 @@ function handleOf(getContextBreakdown: () => Promise<ContextBreakdown>) {
   return { getContextBreakdown: vi.fn(getContextBreakdown) } as unknown as SessionHandle;
 }
 
-function renderSheet(handle: SessionHandle, refreshKey = 'idle:0:0', open = true) {
+function renderSheet(
+  handle: SessionHandle,
+  refreshKey = 'idle:0:0',
+  open = true,
+  usage?: TokenUsage,
+) {
   const ui = (key: string, isOpen: boolean) => (
     <AppProviders>
-      <ContextUsageSheet open={isOpen} onClose={() => {}} handle={handle} refreshKey={key} />
+      <ContextUsageSheet
+        open={isOpen}
+        onClose={() => {}}
+        handle={handle}
+        refreshKey={key}
+        usage={usage}
+      />
     </AppProviders>
   );
   const view = render(ui(refreshKey, open));
@@ -53,6 +64,21 @@ describe('ContextUsageSheet', () => {
     expect(screen.getAllByTestId('context-usage-skills-item')).toHaveLength(1);
     expect(screen.getByTestId('context-usage-mcp-empty')).toBeInTheDocument();
     expect(screen.getByTestId('context-usage-droids-empty')).toBeInTheDocument();
+  });
+
+  it('keeps the turn token totals with the context details', async () => {
+    renderSheet(
+      handleOf(async () => BREAKDOWN),
+      'idle:0:0',
+      true,
+      {
+        inputTokens: 1_200,
+        outputTokens: 345,
+      } as TokenUsage,
+    );
+    expect(await screen.findByTestId('context-usage-tokens')).toHaveTextContent(
+      'Tokens: 1,200 in, 345 out',
+    );
   });
 
   it('translates the daemon category names and keeps unknown ones as reported', async () => {

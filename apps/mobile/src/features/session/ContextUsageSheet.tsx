@@ -1,9 +1,16 @@
 import { useTranslation } from 'react-i18next';
-import type { ContextBreakdown, SessionHandle } from '@droidmobile/daemon-client';
+import type { ContextBreakdown, SessionHandle, TokenUsage } from '@droidmobile/daemon-client';
 import { ErrorState } from '../../components/ErrorState';
 import { Sheet } from '../../components/Sheet';
 import { Skeleton } from '../../components/Skeleton';
 import { useContextBreakdown } from './useContextBreakdown';
+import type { ContextState } from './useContextBreakdown';
+
+/** A context load shared with the always-visible composer ring. */
+export interface ContextUsageSource {
+  state: ContextState;
+  reload: () => void;
+}
 
 interface ContextUsageSheetProps {
   open: boolean;
@@ -11,6 +18,10 @@ interface ContextUsageSheetProps {
   handle: SessionHandle | undefined;
   /** Changes whenever a turn finishes so an open sheet reloads. */
   refreshKey: string;
+  /** Supplied by the session screen so the composer ring and this sheet read the same load. */
+  source?: ContextUsageSource;
+  /** Token totals stay available with the context details. */
+  usage?: TokenUsage;
 }
 
 const CATEGORY_COLORS: Record<string, string> = {
@@ -61,7 +72,7 @@ function NamedList({ testId, title, emptyLabel, items }: NamedListProps) {
   );
 }
 
-function Breakdown({ data }: { data: ContextBreakdown }) {
+function Breakdown({ data, usage }: { data: ContextBreakdown; usage?: TokenUsage }) {
   const { t } = useTranslation();
   const percent = contextPercent(data.usedTokens, data.contextBudget);
   const budget = Math.max(data.contextBudget, 1);
@@ -70,6 +81,14 @@ function Breakdown({ data }: { data: ContextBreakdown }) {
       <p className="context-usage__model" data-testid="context-usage-model">
         {data.modelDisplayName}
       </p>
+      {usage ? (
+        <p className="context-usage__tokens" data-testid="context-usage-tokens">
+          {t('chat.usage.summary', {
+            input: format(usage.inputTokens),
+            output: format(usage.outputTokens),
+          })}
+        </p>
+      ) : null}
       <dl className="context-usage__totals">
         <div>
           <dt>{t('session.context.used')}</dt>
@@ -171,9 +190,17 @@ function Breakdown({ data }: { data: ContextBreakdown }) {
   );
 }
 
-export function ContextUsageSheet({ open, onClose, handle, refreshKey }: ContextUsageSheetProps) {
+export function ContextUsageSheet({
+  open,
+  onClose,
+  handle,
+  refreshKey,
+  source,
+  usage,
+}: ContextUsageSheetProps) {
   const { t } = useTranslation();
-  const { state, reload } = useContextBreakdown(handle, open, refreshKey);
+  const internal = useContextBreakdown(handle, open && source === undefined, refreshKey);
+  const { state, reload } = source ?? internal;
 
   return (
     <Sheet open={open} onClose={onClose} title={t('session.context.title')} testId="context-usage">
@@ -190,7 +217,7 @@ export function ContextUsageSheet({ open, onClose, handle, refreshKey }: Context
           onRetry={reload}
         />
       ) : null}
-      {state.status === 'ready' ? <Breakdown data={state.data} /> : null}
+      {state.status === 'ready' ? <Breakdown data={state.data} usage={usage} /> : null}
     </Sheet>
   );
 }

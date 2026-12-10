@@ -31,8 +31,9 @@ function fakeConnection(pages: SessionMessage[][]) {
     }),
   };
   const resumeSession = vi.fn(async () => handle);
+  const listModels = vi.fn(async () => []);
   return {
-    connection: { resumeSession } as unknown as DaemonConnection,
+    connection: { resumeSession, listModels } as unknown as DaemonConnection,
     resumeSession,
     getMessages,
   };
@@ -90,7 +91,7 @@ describe('SessionScreen', () => {
     expect(resumeSession).toHaveBeenCalledWith('s1');
     expect(screen.getByTestId('msg-user-0')).toHaveTextContent('Reply with the single word OK');
     expect(screen.getByTestId('msg-assistant-1')).toHaveTextContent('OK');
-    expect(screen.getByTestId('session-settings-open')).toHaveTextContent('model-x');
+    expect(screen.getByTestId('session-model-open')).toHaveTextContent('model-x');
     expect(screen.getByTestId('session-title')).toHaveTextContent('proj');
   });
 
@@ -227,7 +228,11 @@ describe('SessionScreen', () => {
 
     scrollTo(1800, 5000);
     scrollTo(900, 5000);
-    await user.click(await screen.findByTestId('chat-jump-latest'));
+    const jump = await screen.findByTestId('chat-jump-latest');
+    // The button floats above the composer from inside its dock, so a tall
+    // multi-line draft can never cover it.
+    expect(jump.closest('.chat-composer')).not.toBeNull();
+    await user.click(jump);
 
     expect(screen.queryByTestId('chat-jump-latest')).not.toBeInTheDocument();
   });
@@ -287,6 +292,18 @@ describe('SessionScreen', () => {
     expect(screen.queryByTestId('session-actions-menu')).not.toBeInTheDocument();
     expect(screen.getByTestId('session-context-open')).toBeInTheDocument();
   });
+  it('opens the model switcher and full settings from the persistent composer controls', async () => {
+    const { connection } = fakeConnection([[message('u1', 'user', 1, 'hi')]]);
+    renderRoute(connection);
+    const user = userEvent.setup();
+    await screen.findByTestId('msg-user-0');
+
+    await user.click(screen.getByTestId('session-model-open'));
+    expect(await screen.findByTestId('session-model')).toBeInTheDocument();
+    await user.click(screen.getByTestId('session-model-settings'));
+    expect(await screen.findByTestId('session-settings')).toBeInTheDocument();
+  });
+
   it('goes back to the list', async () => {
     const { connection } = fakeConnection([[]]);
     renderRoute(connection);

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark theme surfaces for native windows and action-mode popups. -->
+    <color name="app_window_background">#0F172A</color>
+    <color name="action_mode_text">#FFFFFF</color>
+</resources>

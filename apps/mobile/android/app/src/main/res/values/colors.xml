@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="splash_background">#0F172A</color>
+    <!-- Theme-aware window/popup surface: light by default, overridden in values-night. -->
+    <color name="app_window_background">#F7F7F8</color>
+    <!-- Text and icon color for the text-selection floating toolbar. -->
+    <color name="action_mode_text">#111827</color>
 </resources>

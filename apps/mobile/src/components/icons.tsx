@@ -144,6 +144,41 @@ export function BackIcon(props: IconProps) {
   );
 }
 
+export function SparkleIcon(props: IconProps) {
+  return (
+    <IconOutline {...props}>
+      <path d="M12 3.5 13.7 9l5.5 1.7-5.5 1.7L12 18l-1.7-5.6L4.8 10.7 10.3 9z" />
+      <path d="M18.5 3.5v3M17 5h3" />
+    </IconOutline>
+  );
+}
+
+export function ArrowUpIcon(props: IconProps) {
+  return (
+    <IconOutline {...props}>
+      <path d="M12 19V5" />
+      <path d="m5 12 7-7 7 7" />
+    </IconOutline>
+  );
+}
+
+export function ArrowDownIcon(props: IconProps) {
+  return (
+    <IconOutline {...props}>
+      <path d="M12 5v14" />
+      <path d="m19 12-7 7-7-7" />
+    </IconOutline>
+  );
+}
+
+export function StopIcon(props: IconProps) {
+  return (
+    <IconOutline {...props}>
+      <rect x="7" y="7" width="10" height="10" rx="2" fill="currentColor" stroke="none" />
+    </IconOutline>
+  );
+}
+
 export function MoreIcon(props: IconProps) {
   return (
     <IconOutline {...props}>

@@ -989,6 +989,7 @@
     "title": "会话",
     "model": "模型",
     "modelUnknown": "未知模型",
+    "modelButton": "切换模型（当前：{{model}}）",
     "offline": "已离线。守护进程恢复连接后将重新加载对话。",
     "loadFailedTitle": "无法打开会话",
     "loadFailed": "守护进程无法恢复此会话，请重试。",
@@ -1054,6 +1055,7 @@
     "settings": {
       "open": "会话设置",
       "title": "会话设置",
+      "all": "全部会话设置",
       "model": "模型",
       "reasoning": "推理强度",
       "autonomy": "自主度",
@@ -1094,6 +1096,7 @@
     },
     "context": {
       "open": "上下文用量",
+      "openWithPercent": "上下文用量，已使用 {{percent}}%",
       "title": "上下文用量",
       "used": "已用",
       "free": "剩余",

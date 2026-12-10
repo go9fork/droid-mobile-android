@@ -992,6 +992,7 @@
     "title": "Sesiune",
     "model": "Model",
     "modelUnknown": "Model necunoscut",
+    "modelButton": "Schimbă modelul (actual: {{model}})",
     "offline": "Offline. Conversația se reîncarcă când daemonul e din nou accesibil.",
     "loadFailedTitle": "Nu am putut deschide sesiunea",
     "loadFailed": "Daemonul nu a putut relua această sesiune. Încearcă din nou.",
@@ -1057,6 +1058,7 @@
     "settings": {
       "open": "Setările sesiunii",
       "title": "Setările sesiunii",
+      "all": "Toate setările sesiunii",
       "model": "Model",
       "reasoning": "Nivel de raționament",
       "autonomy": "Autonomie",
@@ -1097,6 +1099,7 @@
     },
     "context": {
       "open": "Utilizare context",
+      "openWithPercent": "Utilizare context, {{percent}}% folosit",
       "title": "Utilizare context",
       "used": "Folosit",
       "free": "Liber",

@@ -85,7 +85,7 @@ export function useApplySettings(
 ): {
   pending: SettingsPatch;
   failed: boolean;
-  apply: (patch: SettingsPatch) => Promise<void>;
+  apply: (patch: SettingsPatch) => Promise<boolean>;
 } {
   const [pending, setPending] = useState<SettingsPatch>({});
   const [failed, setFailed] = useState(false);
@@ -104,14 +104,16 @@ export function useApplySettings(
   }, []);
 
   const apply = useCallback(
-    async (patch: SettingsPatch) => {
-      if (!handle) return;
+    async (patch: SettingsPatch): Promise<boolean> => {
+      if (!handle) return false;
       setFailed(false);
       setPending((previous) => ({ ...previous, ...patch }));
+      let applied = true;
       try {
         if (useConnectionStore.getState().status !== 'ready') throw new Error('offline');
         await withTimeout(handle.applySettings(patch), APPLY_TIMEOUT_MS);
       } catch {
+        applied = false;
         if (mounted.current) setFailed(true);
       } finally {
         if (mounted.current) {
@@ -123,6 +125,7 @@ export function useApplySettings(
           refresh();
         }
       }
+      return applied;
     },
     [handle, refresh],
   );

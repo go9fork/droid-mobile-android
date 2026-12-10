@@ -8,6 +8,34 @@ All notable changes to this project are documented here. The format follows
 
 Nothing yet.
 
+## [1.0.3] - 2026-12-11
+
+Session screen redesign and native popup theming. Version code 4.
+
+### Added
+
+- **Composer controls**: the current model, context-window percentage and token totals now stay
+  beside the input instead of scrolling away with the transcript. Tapping the model pill opens a
+  one-step model switcher; the full session settings stay one tap away.
+- **Auto-growing composer**: the input starts at one line, grows to six lines, then scrolls, and
+  shrinks again when cleared. It caps its own height on short screens so it stays usable above
+  the keyboard.
+
+### Changed
+
+- **Session header**: a compact sticky header now carries the title, project and status, leaving
+  more room for the conversation on small screens.
+- **Model and context sheets** open from the composer; the model list switches directly and the
+  context breakdown is reachable from the persistent usage ring.
+- **Composer layout** keeps the jump-to-latest button clear of a six-line draft.
+
+### Fixed
+
+- **Text-selection toolbar**: the native selection popup now uses the app's light/dark window
+  surface and menu text, so it no longer appears as black text on a black background.
+- **Status and navigation bar icons** follow a live system light/dark switch without restarting
+  the app.
+
 ## [1.0.2] - 2026-12-09
 
 Daemon SDK upgrade. Version code 3, so it installs over 1.0.1 and keeps your saved connections.
@@ -117,7 +145,8 @@ agent. It connects to your own `droid daemon` through the Apache-2.0 `@factory/d
 - `tools/pc-helper` PowerShell module: supervised daemon, Tailscale Serve, pairing codes, Droid
   hooks and `Doctor`.
 
-[Unreleased]: https://github.com/kodji7202-code/droid-mobile-android/compare/v1.0.2...HEAD
+[Unreleased]: https://github.com/kodji7202-code/droid-mobile-android/compare/v1.0.3...HEAD
+[1.0.3]: https://github.com/kodji7202-code/droid-mobile-android/compare/v1.0.2...v1.0.3
 [1.0.2]: https://github.com/kodji7202-code/droid-mobile-android/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/kodji7202-code/droid-mobile-android/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/kodji7202-code/droid-mobile-android/releases/tag/v1.0.0
